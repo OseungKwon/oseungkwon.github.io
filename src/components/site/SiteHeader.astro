@@ -10,10 +10,17 @@ const BASE = import.meta.env.BASE_URL;
 const path = Astro.url.pathname.replace(/\/$/, '');
 const base = BASE.replace(/\/$/, '');
 // 홈이 글 목록과 주제 색인을 함께 보여주므로, 태그별 글 목록도 Post 탭에 속한다.
-const isPost = path === base || path.startsWith(`${base}/tags/`);
+const isPost = path === base || path.startsWith(`${base}/post/`) || path.startsWith(`${base}/tags/`);
 const isAlgorithm = path === `${base}/algorithm` || path.startsWith(`${base}/algorithm/`);
 const isCuration = path === `${base}/curation`;
 const isAbout = path === `${base}/about`;
+const mobileItems = [
+  { label: '글 목록', href: BASE, active: isPost },
+  { label: '알고리즘', href: `${BASE}algorithm/`, active: isAlgorithm },
+  { label: '큐레이션', href: `${BASE}curation/`, active: isCuration },
+  { label: '소개', href: `${BASE}about/`, active: isAbout },
+];
+const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
 ---
 
 <script is:inline>
@@ -26,7 +33,7 @@ const isAbout = path === `${base}/about`;
 
 <header class:list={['sticky z-50 mx-auto w-full px-4 sm:px-6 lg:px-8 top-3 sm:top-4', container === 'wide' ? 'max-w-6xl' : 'max-w-5xl']}>
   <nav class="surface vt-navbar flex items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3.5 sm:gap-3 sm:pl-6">
-    <a href={BASE} class="header-brand flex items-center gap-2 text-token-primary" aria-label="오승의 기술블로그 홈">
+    <a href={BASE} class="header-brand flex min-w-0 items-center gap-2 text-token-primary" aria-label="오승의 기술블로그 홈">
       <svg class="h-[22px] w-[22px] shrink-0" viewBox="0 0 128 128" aria-hidden="true">
         <defs>
           <linearGradient id="hdr-mark" x1="0" y1="0" x2="0" y2="1">
@@ -42,11 +49,33 @@ const isAbout = path === `${base}/about`;
           <path d="M0 0 H128 V60 Q66 28 0 72 Z" fill="#fff" opacity="0.2"></path>
         </g>
       </svg>
-      <span class="header-brand-name hidden text-[15px] font-semibold tracking-tight min-[520px]:inline sm:text-base"> 오승의 기술블로그 </span>
+      <span class="header-brand-name whitespace-nowrap text-[13px] font-semibold tracking-tight sm:text-base"> 오승의 기술블로그 </span>
     </a>
 
-    <div class="flex items-center gap-0.5 sm:gap-1">
-      <div class="flex items-center gap-0.5 sm:gap-1">
+    <div class="header-actions flex shrink-0 items-center gap-0.5 sm:gap-1">
+      <details class="mobile-nav sm:hidden" data-mobile-nav>
+        <summary aria-label={`현재 ${currentMenu}, 메뉴 펼치기`}>
+          <span>{currentMenu}</span>
+          <svg class="mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="m6 9 6 6 6-6"></path>
+          </svg>
+        </summary>
+        <div class="mobile-nav-panel">
+          {
+            mobileItems.map((item) => (
+              <a href={item.href} aria-current={item.active ? 'page' : undefined}>
+                <span>{item.label}</span>
+                {item.active && (
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <path d="m5 12 4 4L19 6" />
+                  </svg>
+                )}
+              </a>
+            ))
+          }
+        </div>
+      </details>
+      <div class="hidden items-center gap-1 sm:flex">
         <a
           href={BASE}
           aria-current={isPost ? 'page' : undefined}
@@ -97,23 +126,113 @@ const isAbout = path === `${base}/about`;
   </nav>
 </header>
 
+<script>
+  const mobileNav = document.querySelector<HTMLDetailsElement>('[data-mobile-nav]');
+  const mobileTrigger = mobileNav?.querySelector<HTMLElement>('summary');
+  if (mobileNav && mobileTrigger) {
+    document.addEventListener('pointerdown', (event) => {
+      if (event.target instanceof Node && !mobileNav.contains(event.target)) {
+        mobileNav.open = false;
+      }
+    });
+    mobileNav.addEventListener('keydown', (event) => {
+      if (event.key === 'Escape' && mobileNav.open) {
+        event.preventDefault();
+        mobileNav.open = false;
+        mobileTrigger.focus();
+      }
+    });
+    mobileNav.addEventListener('click', (event) => {
+      if (event.target instanceof Element && event.target.closest('a')) {
+        mobileNav.open = false;
+      }
+    });
+    mobileNav.addEventListener('focusout', (event) => {
+      if (event.relatedTarget instanceof Node && !mobileNav.contains(event.relatedTarget)) {
+        mobileNav.open = false;
+      }
+    });
+    window.matchMedia('(min-width: 640px)').addEventListener('change', (event) => {
+      if (event.matches) mobileNav.open = false;
+    });
+  }
+</script>
+
 <style>
   :global(html[data-header-brand-hidden='true']) .header-brand-name {
     visibility: hidden;
   }
 
-  @media (max-width: 360px) {
+  .mobile-nav {
+    position: relative;
+  }
+  .mobile-nav summary {
+    display: flex;
+    min-height: 36px;
+    align-items: center;
+    gap: 4px;
+    padding: 6px 8px;
+    border-radius: 9999px;
+    list-style: none;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .mobile-nav summary::-webkit-details-marker {
+    display: none;
+  }
+  .mobile-nav[open] summary {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+  .mobile-nav[open] .mobile-chevron {
+    transform: rotate(180deg);
+  }
+  .mobile-nav-panel {
+    position: absolute;
+    top: calc(100% + 12px);
+    right: 0;
+    width: 192px;
+    padding: 6px;
+    border: 1px solid var(--color-border-primary);
+    border-radius: 18px;
+    background: var(--color-bg-card);
+    box-shadow: var(--surface-shadow);
+  }
+  .mobile-nav-panel a {
+    display: flex;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 12px;
+    border-radius: 12px;
+    font-size: 14px;
+    color: var(--color-text-secondary);
+  }
+  .mobile-nav-panel a:hover {
+    background: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+  .mobile-nav-panel a[aria-current='page'] {
+    background: var(--color-accent-soft);
+    color: var(--color-link);
+    font-weight: 600;
+  }
+  .mobile-nav summary:focus-visible,
+  .mobile-nav-panel a:focus-visible {
+    outline: 2px solid var(--color-link);
+    outline-offset: 2px;
+  }
+  @media (max-width: 639px) {
     nav {
       gap: 4px;
-      padding-left: 8px;
+      padding-inline: 14px;
     }
-    nav a:not(.header-brand) {
-      padding-inline: 6px;
-      font-size: 12px;
-    }
-    nav :global([data-theme-toggle]) {
-      width: 32px;
-      height: 32px;
+    .header-brand {
+      gap: 6px;
     }
   }
 </style>
