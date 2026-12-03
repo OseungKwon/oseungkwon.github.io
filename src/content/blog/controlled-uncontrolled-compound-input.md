@@ -1,7 +1,7 @@
 ---
 title: 'Base UI는 컴파운드 컴포넌트와 제어·비제어 입력을 어떻게 연결할까'
 description: 'Base UI의 Field.Root, Field.Control, Field.Error를 따라가며 컴파운드 구조와 제어·비제어 입력이 같은 검증 결과를 공유하는 구현을 살펴봅니다.'
-pubDate: '2026-11-17'
+pubDate: '2026-12-03'
 category: 'tech'
 tags: ['React', 'Base UI', 'Design System', 'Compound Components']
 draft: false
