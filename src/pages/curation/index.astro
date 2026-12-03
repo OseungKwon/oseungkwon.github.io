@@ -1,5 +1,6 @@
 ---
 import CurationCards from '../../components/curation/CurationCards.astro';
+import CurationBookmarklet from '../../components/curation/CurationBookmarklet.astro';
 import SiteLayout from '../../layouts/SiteLayout.astro';
 import { CURATION_KINDS, getCuration } from '../../utils/curation';
 
@@ -37,6 +38,7 @@ const kinds = CURATION_KINDS.map(({ kind, label }) => ({ kind, label, count: ite
       </div>
     )
   }
+  <CurationBookmarklet />
 </SiteLayout>
 
 <script>
