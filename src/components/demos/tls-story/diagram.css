@@ -1,0 +1,101 @@
+.tls-story {
+  --tls-paper: var(--color-bg-primary, #fff);
+  --tls-ink: var(--color-text-primary, #171a20);
+  --tls-muted: var(--color-text-secondary, #626975);
+  --tls-blue: var(--color-accent-500, #006fff);
+  --tls-rule: color-mix(in srgb, var(--tls-muted) 24%, transparent);
+  --tls-grid: color-mix(in srgb, var(--tls-muted) 6%, transparent);
+  --tls-warning: #b33838;
+  color: var(--tls-ink);
+  font-family: var(--font-sans, system-ui, sans-serif);
+}
+.dark .tls-story,
+[data-theme='dark'] .tls-story {
+  --tls-paper: var(--color-bg-primary, #151820);
+  --tls-ink: var(--color-text-primary, #eef0f4);
+  --tls-muted: var(--color-text-secondary, #b2b8c1);
+  --tls-blue: var(--color-accent-400, #6ba8ff);
+  --tls-warning: #ee9292;
+}
+.tls-stage {
+  background-color: var(--tls-paper);
+  background-image:
+    linear-gradient(var(--tls-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--tls-grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+.tls-svg {
+  display: block;
+  width: 100%;
+  max-width: 620px;
+  height: auto;
+  margin-inline: auto;
+  font-family: inherit;
+}
+.tls-arch-boundary {
+  fill: color-mix(in srgb, var(--tls-muted) 4%, var(--tls-paper));
+  stroke: var(--tls-muted);
+  stroke-width: 1;
+}
+.tls-edge.tls-provision {
+  stroke: var(--tls-muted);
+  stroke-dasharray: 5 4;
+}
+.tls-card {
+  fill: var(--tls-paper);
+  stroke: var(--tls-rule);
+}
+.tls-card.tls-zone {
+  fill: color-mix(in srgb, var(--tls-blue) 5%, var(--tls-paper));
+  stroke: var(--tls-blue);
+  stroke-dasharray: 4 4;
+}
+.tls-card.tls-warning {
+  stroke: var(--tls-warning);
+}
+.tls-icon {
+  color: var(--tls-ink);
+}
+.tls-icon.tls-warning {
+  color: var(--tls-warning);
+}
+.tls-name {
+  fill: var(--tls-ink);
+  font-size: 15px;
+  font-weight: 650;
+}
+.tls-detail {
+  fill: var(--tls-muted);
+  font-size: 13px;
+}
+.tls-edge {
+  fill: none;
+  stroke: var(--tls-blue);
+  stroke-width: 1.6;
+}
+.tls-edge.tls-secondary {
+  stroke: var(--tls-muted);
+}
+.tls-edge.tls-muted {
+  stroke: var(--tls-rule);
+  stroke-dasharray: 4 4;
+}
+.tls-edge.tls-warning {
+  stroke: var(--tls-warning);
+}
+.tls-message {
+  fill: var(--tls-blue);
+  font-size: 14px;
+  font-weight: 600;
+  paint-order: stroke;
+  stroke: var(--tls-paper);
+  stroke-width: 5px;
+  stroke-linejoin: round;
+}
+.tls-message.tls-muted,
+.tls-message.tls-secondary {
+  fill: var(--tls-muted);
+}
+.tls-message.tls-warning {
+  fill: var(--tls-warning);
+}

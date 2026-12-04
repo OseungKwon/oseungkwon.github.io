@@ -1,0 +1,50 @@
+{
+  "robin": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/user-round.svg",
+    "file": "robin.svg"
+  },
+  "shop": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/gem.svg",
+    "file": "shop.svg"
+  },
+  "attacker": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/venetian-mask.svg",
+    "file": "attacker.svg"
+  },
+  "ca": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/landmark.svg",
+    "file": "ca.svg"
+  },
+  "certificate": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/file-badge.svg",
+    "file": "certificate.svg"
+  },
+  "key": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/key-round.svg",
+    "file": "key.svg"
+  },
+  "lock": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/lock-keyhole.svg",
+    "file": "lock.svg"
+  },
+  "stamp": {
+    "source": "lucide",
+    "url": "https://cdn.jsdelivr.net/npm/lucide-static/icons/stamp.svg",
+    "file": "stamp.svg"
+  },
+  "browser": {
+    "source": "stack-diagram generic",
+    "file": "browser.svg"
+  },
+  "server": {
+    "source": "stack-diagram generic",
+    "file": "server.svg"
+  }
+}

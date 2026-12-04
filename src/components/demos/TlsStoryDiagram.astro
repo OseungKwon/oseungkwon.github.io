@@ -1,0 +1,26 @@
+---
+import Demo from './Demo.astro';
+import scenes from './tls-story/scenes.json';
+import './tls-story/diagram.css';
+
+interface Props {
+  scene: keyof typeof scenes;
+}
+
+const { scene } = Astro.props;
+const diagram = scenes[scene];
+---
+
+<div class="tls-story" data-tls-scene={scene}>
+  <Demo caption={diagram.caption} frameless bare>
+    <div class="tls-stage" set:html={diagram.svg} />
+  </Demo>
+</div>
+
+<style>
+  .tls-story :global(.demo__caption) {
+    text-align: left;
+    font-size: 13px;
+    line-height: 1.7;
+  }
+</style>
