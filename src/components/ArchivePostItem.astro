@@ -37,13 +37,15 @@ const { title, description, date, datetime, href } = Astro.props;
     overflow-wrap: anywhere;
   }
   p {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
     overflow: hidden;
     margin-top: 6px;
     font-size: 14px;
-    line-height: 1.8;
+    line-height: 1.6;
     color: var(--color-text-secondary);
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    word-break: keep-all;
   }
   time {
     display: block;
