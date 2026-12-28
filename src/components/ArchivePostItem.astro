@@ -5,16 +5,20 @@ interface Props {
   date: string;
   datetime: string;
   href: string;
+  topic?: string;
 }
 
-const { title, description, date, datetime, href } = Astro.props;
+const { title, description, date, datetime, href, topic } = Astro.props;
 ---
 
 <article>
   <a href={href} class="archive-link">
     <h2>{title}</h2>
     <p>{description}</p>
-    <time datetime={datetime}>{date}</time>
+    <div class="archive-meta">
+      {topic && <span class="archive-topic">{topic}</span>}
+      <time datetime={datetime}>{date}</time>
+    </div>
   </a>
 </article>
 
@@ -47,10 +51,21 @@ const { title, description, date, datetime, href } = Astro.props;
     color: var(--color-text-secondary);
     word-break: keep-all;
   }
-  time {
-    display: block;
-    margin-top: 8px;
+  .archive-meta {
+    display: flex;
+    align-items: baseline;
+    gap: 14px;
+    margin-top: 10px;
     font-size: 12px;
+    line-height: 1.4;
+  }
+  .archive-topic {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    color: var(--color-text-aside);
+    white-space: nowrap;
+  }
+  time {
     color: var(--color-text-date);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;

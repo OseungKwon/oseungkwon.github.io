@@ -2,7 +2,7 @@
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ArchivePostItem from '../components/ArchivePostItem.astro';
 import { getPublishedPosts } from '../utils/posts';
-import { getTagGroups } from '../utils/tags';
+import { getTagGroups, normalizeTag } from '../utils/tags';
 
 const BASE = import.meta.env.BASE_URL;
 const posts = (await getPublishedPosts()).sort((a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf());
@@ -44,6 +44,7 @@ const groups = await getTagGroups();
             date={formatDate(post.data.pubDate)}
             datetime={post.data.pubDate.toISOString()}
             href={`${BASE}post/${post.id}/`}
+            topic={post.data.tags[0] ? normalizeTag(post.data.tags[0]) : undefined}
           />
         ))
       }
