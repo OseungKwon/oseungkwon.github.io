@@ -52,8 +52,14 @@
 
   .prose p:not(:where(.not-prose, .not-prose *)) {
     @apply leading-relaxed mb-6 text-[17px];
-    white-space: pre-line;
     color: var(--color-text-primary) !important;
+  }
+
+  /* remark-breaks가 만든 단일 줄바꿈(\n)에 약간의 호흡 여백을 둔다.
+     문장 안 자동 줄바꿈 < 단일 줄바꿈(\n, 0.45em) < 문단 구분(\n\n, 약 23px) 순으로 구분된다. */
+  .prose p:not(:where(.not-prose, .not-prose *)) .soft-break {
+    display: block;
+    height: 0.45em;
   }
 
   /* 링크 스타일 */

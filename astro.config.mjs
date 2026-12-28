@@ -3,6 +3,7 @@ import { defineConfig } from 'astro/config';
 
 import tailwindcss from '@tailwindcss/vite';
 import mdx from '@astrojs/mdx';
+import remarkBreaks from 'remark-breaks';
 
 // 마크다운 표를 가로 스크롤 컨테이너로 감싼다.
 // 표가 화면 폭을 넘기면 페이지가 아니라 표 자체가 스크롤되도록 한다.
@@ -41,6 +42,28 @@ function rehypeLinkNewTab() {
   return (tree) => visit(tree);
 }
 
+// remark-breaks가 만든 <br>은 브라우저가 margin/height/display를 무시해 간격을 조절할 수 없다.
+// 문단 안 <br>을 block span으로 바꿔 자동 줄바꿈 < 단일 줄바꿈(\n) < 문단 구분(\n\n) 여백을 구분한다.
+function rehypeSoftBreak() {
+  const visit = (node, insideP = false) => {
+    if (!node.children) return;
+    const isP = insideP || (node.type === 'element' && node.tagName === 'p');
+    node.children = node.children.map((child) => {
+      if (isP && child.type === 'element' && child.tagName === 'br') {
+        return {
+          type: 'element',
+          tagName: 'span',
+          properties: { className: ['soft-break'], ariaHidden: 'true' },
+          children: [],
+        };
+      }
+      visit(child, isP);
+      return child;
+    });
+  };
+  return (tree) => visit(tree, false);
+}
+
 export default defineConfig({
   site: 'https://oseungkwon.github.io',
   base: '/',
@@ -66,7 +89,8 @@ export default defineConfig({
   },
   integrations: [mdx()],
   markdown: {
-    rehypePlugins: [rehypeTableWrapper, rehypeLinkNewTab],
+    remarkPlugins: [remarkBreaks],
+    rehypePlugins: [rehypeTableWrapper, rehypeLinkNewTab, rehypeSoftBreak],
   },
   vite: {
     plugins: [tailwindcss()],
