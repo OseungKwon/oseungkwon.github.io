@@ -2,6 +2,7 @@
 import { Image } from 'astro:assets';
 import type { CollectionEntry } from 'astro:content';
 import PostBackButton from '../components/blog/PostBackButton.astro';
+import ImageLightbox from '../components/blog/ImageLightbox.astro';
 import RelatedPosts from '../components/blog/RelatedPosts.astro';
 import TableOfContents from '../components/TableOfContents.astro';
 import SiteLayout from './SiteLayout.astro';
@@ -102,6 +103,8 @@ const tagLinks = await getTagLinks(post);
 
     <TableOfContents />
   </div>
+
+  <ImageLightbox />
 </SiteLayout>
 
 <style>

@@ -1,0 +1,839 @@
+---
+/**
+ * 블로그 본문 이미지 클릭 시 확대 보기 모달(<dialog>).
+ * - 네이티브 top-layer <dialog closedby="any"> 기반으로 포커스 관리·Esc 닫기를 브라우저에 위임한다.
+ * - 모바일 핀치 줌·더블탭·드래그 팬, 데스크톱 휠 줌·더블클릭·드래그 팬, 하단 배율 컨트롤을 지원한다.
+ * - Safari·Firefox용 exit 트랜지션 폴백을 포함한다.
+ */
+---
+
+<dialog
+  id="image-lightbox"
+  class="image-lightbox"
+  closedby="any"
+  aria-label="이미지 확대 보기"
+>
+  <button
+    type="button"
+    class="image-lightbox-close"
+    data-lightbox-close
+    aria-label="이미지 확대 보기 닫기"
+  >
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="2"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M18 6 6 18" />
+      <path d="m6 6 12 12" />
+    </svg>
+  </button>
+
+  <div class="image-lightbox-stage" data-lightbox-stage>
+    <img
+      class="image-lightbox-img"
+      data-lightbox-img
+      src=""
+      alt=""
+      draggable="false"
+    />
+  </div>
+
+  <div class="image-lightbox-bottom">
+    <p class="image-lightbox-caption" data-lightbox-caption hidden></p>
+    <div
+      class="image-lightbox-controls"
+      role="group"
+      aria-label="이미지 확대·축소 조절"
+    >
+      <button
+        type="button"
+        class="image-lightbox-ctrl"
+        data-zoom-out
+        aria-label="축소"
+        disabled
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+      <button
+        type="button"
+        class="image-lightbox-ctrl image-lightbox-scale"
+        data-zoom-reset
+        aria-label="기본 배율로 되돌리기"
+      >
+        100%
+      </button>
+      <button
+        type="button"
+        class="image-lightbox-ctrl"
+        data-zoom-in
+        aria-label="확대"
+      >
+        <svg
+          width="16"
+          height="16"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          aria-hidden="true"
+        >
+          <path d="M12 5v14" />
+          <path d="M5 12h14" />
+        </svg>
+      </button>
+    </div>
+  </div>
+</dialog>
+
+<style>
+  .image-lightbox {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    background: transparent;
+    color: #fff;
+    overflow: hidden;
+    opacity: 0;
+    transition-property: opacity, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1);
+    transition-behavior: allow-discrete;
+  }
+
+  .image-lightbox:modal {
+    overscroll-behavior: contain;
+  }
+
+  .image-lightbox::backdrop {
+    background-color: rgba(5, 7, 9, 0);
+    backdrop-filter: blur(0px);
+    overflow: hidden;
+    overscroll-behavior: contain;
+    transition-property: background-color, backdrop-filter, display, overlay;
+    transition-duration: 0.22s;
+    transition-timing-function: ease-out;
+    transition-behavior: allow-discrete;
+  }
+
+  .image-lightbox[open]:where(:not([data-closing])) {
+    opacity: 1;
+
+    @starting-style {
+      opacity: 0;
+    }
+
+    & .image-lightbox-img {
+      @media (prefers-reduced-motion: no-preference) {
+        scale: 1;
+
+        @starting-style {
+          scale: 0.96;
+        }
+      }
+    }
+
+    &::backdrop {
+      background-color: rgba(5, 7, 9, 0.88);
+      backdrop-filter: blur(10px);
+
+      @starting-style {
+        background-color: rgba(5, 7, 9, 0);
+        backdrop-filter: blur(0px);
+      }
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .image-lightbox,
+    .image-lightbox::backdrop {
+      transition-duration: 0.1s;
+    }
+  }
+
+  .image-lightbox-stage {
+    width: 100%;
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 4.25rem 1rem 5.5rem;
+    touch-action: none;
+    user-select: none;
+    -webkit-user-select: none;
+    overscroll-behavior: contain;
+  }
+
+  @media (min-width: 640px) {
+    .image-lightbox-stage {
+      padding: 4.5rem 2.5rem 5.5rem;
+    }
+  }
+
+  .image-lightbox-img {
+    display: block;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 100%;
+    border-radius: 0.875rem;
+    object-fit: contain;
+    box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+    transform-origin: center center;
+    will-change: transform;
+    cursor: zoom-in;
+    touch-action: none;
+    -webkit-user-drag: none;
+    transition: scale 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .image-lightbox-img {
+      scale: 0.96;
+    }
+
+    .image-lightbox[data-animate-zoom='true'] .image-lightbox-img {
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+  }
+
+  .image-lightbox[data-zoomed='true'] .image-lightbox-img {
+    cursor: grab;
+  }
+
+  .image-lightbox[data-dragging='true'] .image-lightbox-img {
+    cursor: grabbing;
+  }
+
+  .image-lightbox-close {
+    position: fixed;
+    top: max(1rem, env(safe-area-inset-top));
+    right: max(1rem, env(safe-area-inset-right));
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    background-color: rgba(17, 19, 24, 0.72);
+    color: #f2f4f7;
+    cursor: pointer;
+    backdrop-filter: blur(12px);
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.15s ease,
+      border-color 0.15s ease;
+  }
+
+  .image-lightbox-close:hover {
+    background-color: rgba(23, 26, 32, 0.92);
+    border-color: rgba(255, 255, 255, 0.34);
+  }
+
+  .image-lightbox-close:focus-visible,
+  .image-lightbox-ctrl:focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+  }
+
+  .image-lightbox-bottom {
+    position: fixed;
+    left: 0;
+    right: 0;
+    bottom: max(1rem, env(safe-area-inset-bottom));
+    z-index: 2;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.625rem;
+    padding-inline: 1rem;
+    pointer-events: none;
+  }
+
+  .image-lightbox-caption {
+    margin: 0;
+    max-width: min(90vw, 60ch);
+    text-align: center;
+    font-size: 0.875rem;
+    line-height: 1.45;
+    color: rgba(242, 244, 247, 0.9);
+    text-wrap: balance;
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.5);
+    transition: opacity 0.16s ease;
+  }
+
+  .image-lightbox[data-zoomed='true'] .image-lightbox-caption {
+    opacity: 0;
+  }
+
+  .image-lightbox-controls {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    padding: 0.25rem;
+    border-radius: 9999px;
+    border: 1px solid rgba(255, 255, 255, 0.16);
+    background-color: rgba(17, 19, 24, 0.72);
+    backdrop-filter: blur(12px);
+    pointer-events: auto;
+  }
+
+  .image-lightbox-ctrl {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 2.25rem;
+    height: 2.25rem;
+    padding-inline: 0.5rem;
+    border: 0;
+    border-radius: 9999px;
+    background: transparent;
+    color: #f2f4f7;
+    font-size: 0.8125rem;
+    font-variant-numeric: tabular-nums;
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      background-color 0.15s ease,
+      opacity 0.15s ease;
+  }
+
+  .image-lightbox-ctrl:hover:not(:disabled) {
+    background-color: rgba(255, 255, 255, 0.12);
+  }
+
+  .image-lightbox-ctrl:disabled {
+    opacity: 0.35;
+    cursor: not-allowed;
+  }
+
+  .image-lightbox-scale {
+    min-width: 3.5rem;
+    font-family: var(--font-mono);
+    font-weight: 500;
+  }
+
+  :global(.post-sheet [data-lightbox-trigger]) {
+    cursor: zoom-in;
+  }
+</style>
+
+<script>
+  const IMAGE_EXT_RE = /\.(png|jpe?g|webp|gif|avif|svg)(\?.*)?$/i;
+  const MIN_SCALE = 1;
+  const MAX_SCALE = 4;
+  const STEP_SCALE = 0.5;
+  const DOUBLE_TAP_SCALE = 2;
+  const DOUBLE_TAP_MS = 280;
+  const DOUBLE_TAP_DIST = 24;
+
+  let supportsDisplayTransition: boolean | undefined;
+  function canTransitionDisplay(): boolean {
+    if (supportsDisplayTransition !== undefined) return supportsDisplayTransition;
+    if (
+      !window.CSS?.supports?.('transition-behavior', 'allow-discrete') ||
+      !document.body
+    ) {
+      return false;
+    }
+    const probe = document.createElement('div');
+    probe.style.cssText =
+      'transition: display 1s allow-discrete !important; display: block;';
+    document.body.appendChild(probe);
+    getComputedStyle(probe).display;
+    probe.style.display = 'none';
+    supportsDisplayTransition = getComputedStyle(probe).display === 'block';
+    probe.remove();
+    return supportsDisplayTransition;
+  }
+
+  function supportsTopLayerExit(): boolean {
+    return window.CSS?.supports?.('overlay', 'auto') && canTransitionDisplay();
+  }
+
+  function setupImageLightbox() {
+    const dialog = document.getElementById(
+      'image-lightbox',
+    ) as HTMLDialogElement | null;
+    if (!dialog || dialog.dataset.ready === 'true') return;
+    dialog.dataset.ready = 'true';
+
+    const stage = dialog.querySelector(
+      '[data-lightbox-stage]',
+    ) as HTMLElement | null;
+    const modalImg = dialog.querySelector(
+      '[data-lightbox-img]',
+    ) as HTMLImageElement | null;
+    const captionEl = dialog.querySelector(
+      '[data-lightbox-caption]',
+    ) as HTMLElement | null;
+    const closeBtn = dialog.querySelector(
+      '[data-lightbox-close]',
+    ) as HTMLButtonElement | null;
+    const zoomInBtn = dialog.querySelector(
+      '[data-zoom-in]',
+    ) as HTMLButtonElement | null;
+    const zoomOutBtn = dialog.querySelector(
+      '[data-zoom-out]',
+    ) as HTMLButtonElement | null;
+    const zoomResetBtn = dialog.querySelector(
+      '[data-zoom-reset]',
+    ) as HTMLButtonElement | null;
+
+    if (
+      !stage ||
+      !modalImg ||
+      !captionEl ||
+      !closeBtn ||
+      !zoomInBtn ||
+      !zoomOutBtn ||
+      !zoomResetBtn
+    ) {
+      return;
+    }
+
+    let scale = 1;
+    let tx = 0;
+    let ty = 0;
+    let animateTimer: number | undefined;
+
+    const pointers = new Map<number, { x: number; y: number }>();
+    let pinchStartDist = 0;
+    let pinchStartScale = 1;
+    let pinchStartTx = 0;
+    let pinchStartTy = 0;
+    let pinchStartMidX = 0;
+    let pinchStartMidY = 0;
+
+    let panStartX = 0;
+    let panStartY = 0;
+    let panStartTx = 0;
+    let panStartTy = 0;
+    let didMove = false;
+    let hadMultiTouch = false;
+
+    let lastTapTime = 0;
+    let lastTapX = 0;
+    let lastTapY = 0;
+
+    function clampScale(next: number): number {
+      return Math.min(MAX_SCALE, Math.max(MIN_SCALE, next));
+    }
+
+    function clampTranslation(
+      nextScale: number,
+      nextTx: number,
+      nextTy: number,
+    ): { tx: number; ty: number } {
+      if (!modalImg || nextScale <= 1.001) {
+        return { tx: 0, ty: 0 };
+      }
+      const baseW = modalImg.offsetWidth;
+      const baseH = modalImg.offsetHeight;
+      const maxX = Math.max(0, (baseW * nextScale - window.innerWidth) / 2);
+      const maxY = Math.max(0, (baseH * nextScale - window.innerHeight) / 2);
+      return {
+        tx: Math.max(-maxX, Math.min(maxX, nextTx)),
+        ty: Math.max(-maxY, Math.min(maxY, nextTy)),
+      };
+    }
+
+    function renderTransform(animate = false) {
+      if (!dialog || !modalImg || !zoomInBtn || !zoomOutBtn || !zoomResetBtn) {
+        return;
+      }
+
+      if (animateTimer) {
+        window.clearTimeout(animateTimer);
+        animateTimer = undefined;
+      }
+
+      if (animate) {
+        dialog.setAttribute('data-animate-zoom', 'true');
+        animateTimer = window.setTimeout(() => {
+          dialog.removeAttribute('data-animate-zoom');
+          animateTimer = undefined;
+        }, 220);
+      } else {
+        dialog.removeAttribute('data-animate-zoom');
+      }
+
+      modalImg.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${scale})`;
+
+      const isZoomed = scale > 1.01;
+      dialog.toggleAttribute('data-zoomed', isZoomed);
+      zoomResetBtn.textContent = `${Math.round(scale * 100)}%`;
+      zoomOutBtn.disabled = scale <= MIN_SCALE + 0.01;
+      zoomInBtn.disabled = scale >= MAX_SCALE - 0.01;
+    }
+
+    function resetZoom(animate = false) {
+      scale = 1;
+      tx = 0;
+      ty = 0;
+      renderTransform(animate);
+    }
+
+    function zoomAt(
+      targetScale: number,
+      clientX = window.innerWidth / 2,
+      clientY = window.innerHeight / 2,
+      animate = false,
+    ) {
+      const nextScale = clampScale(targetScale);
+      const cx = window.innerWidth / 2;
+      const cy = window.innerHeight / 2;
+      const dx = clientX - cx;
+      const dy = clientY - cy;
+      const ratio = nextScale / scale;
+      const rawTx = dx - (dx - tx) * ratio;
+      const rawTy = dy - (dy - ty) * ratio;
+      const clamped = clampTranslation(nextScale, rawTx, rawTy);
+      scale = nextScale;
+      tx = clamped.tx;
+      ty = clamped.ty;
+      renderTransform(animate);
+    }
+
+    function toggleZoomAt(clientX: number, clientY: number) {
+      if (scale > 1.05) {
+        resetZoom(true);
+      } else {
+        zoomAt(DOUBLE_TAP_SCALE, clientX, clientY, true);
+      }
+    }
+
+    function getPointerDistance(): number {
+      const [a, b] = Array.from(pointers.values());
+      if (!a || !b) return 0;
+      return Math.hypot(b.x - a.x, b.y - a.y);
+    }
+
+    function getPointerMidpoint(): { x: number; y: number } {
+      const [a, b] = Array.from(pointers.values());
+      if (!a || !b) return { x: window.innerWidth / 2, y: window.innerHeight / 2 };
+      return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+    }
+
+    async function closeLightbox() {
+      if (!dialog || !dialog.open) return;
+      if (!supportsTopLayerExit()) {
+        if (dialog.hasAttribute('data-closing')) return;
+        dialog.setAttribute('data-closing', '');
+        const animations = dialog.getAnimations({ subtree: true });
+        if (animations.length > 0) {
+          await Promise.race([
+            Promise.allSettled(animations.map((a) => a.finished)),
+            new Promise((r) => setTimeout(r, 400)),
+          ]);
+        }
+        if (!dialog.hasAttribute('data-closing')) return;
+        dialog.removeAttribute('data-closing');
+      }
+      dialog.close();
+    }
+
+    function openLightbox(src: string, alt: string) {
+      if (!dialog || !modalImg || !captionEl || !src) return;
+      dialog.removeAttribute('data-closing');
+      resetZoom(false);
+      modalImg.src = src;
+      modalImg.alt = alt;
+      if (alt.trim()) {
+        captionEl.textContent = alt.trim();
+        captionEl.hidden = false;
+      } else {
+        captionEl.textContent = '';
+        captionEl.hidden = true;
+      }
+      if (!dialog.open) {
+        dialog.showModal();
+      }
+    }
+
+    closeBtn.addEventListener('click', () => {
+      void closeLightbox();
+    });
+
+    zoomInBtn.addEventListener('click', () => {
+      zoomAt(Math.round((scale + STEP_SCALE) * 10) / 10, undefined, undefined, true);
+    });
+
+    zoomOutBtn.addEventListener('click', () => {
+      zoomAt(Math.round((scale - STEP_SCALE) * 10) / 10, undefined, undefined, true);
+    });
+
+    zoomResetBtn.addEventListener('click', () => {
+      resetZoom(true);
+    });
+
+    dialog.addEventListener('keydown', (event) => {
+      if (event.key === '+' || event.key === '=') {
+        event.preventDefault();
+        zoomAt(scale + STEP_SCALE, undefined, undefined, true);
+      } else if (event.key === '-' || event.key === '_') {
+        event.preventDefault();
+        zoomAt(scale - STEP_SCALE, undefined, undefined, true);
+      } else if (event.key === '0') {
+        event.preventDefault();
+        resetZoom(true);
+      }
+    });
+
+    // 마우스 휠 / 트랙패드 핀치 줌
+    stage.addEventListener(
+      'wheel',
+      (event) => {
+        if (!dialog.open) return;
+        event.preventDefault();
+        const factor = event.ctrlKey
+          ? Math.exp(-event.deltaY * 0.01)
+          : event.deltaY < 0
+            ? 1.16
+            : 1 / 1.16;
+        zoomAt(scale * factor, event.clientX, event.clientY, false);
+      },
+      { passive: false },
+    );
+
+    // 터치 핀치 줌 + 드래그 팬 + 더블탭 + 빈 영역 탭 닫기
+    stage.addEventListener('pointerdown', (event) => {
+      if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+      stage.setPointerCapture(event.pointerId);
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (pointers.size === 1) {
+        didMove = false;
+        hadMultiTouch = false;
+        panStartX = event.clientX;
+        panStartY = event.clientY;
+        panStartTx = tx;
+        panStartTy = ty;
+        if (scale > 1.01) {
+          dialog.setAttribute('data-dragging', 'true');
+        }
+      } else if (pointers.size === 2) {
+        hadMultiTouch = true;
+        didMove = true;
+        dialog.removeAttribute('data-dragging');
+        pinchStartDist = getPointerDistance();
+        pinchStartScale = scale;
+        pinchStartTx = tx;
+        pinchStartTy = ty;
+        const mid = getPointerMidpoint();
+        pinchStartMidX = mid.x;
+        pinchStartMidY = mid.y;
+      }
+    });
+
+    stage.addEventListener('pointermove', (event) => {
+      if (!pointers.has(event.pointerId)) return;
+      pointers.set(event.pointerId, { x: event.clientX, y: event.clientY });
+
+      if (pointers.size === 2 && pinchStartDist > 0) {
+        const dist = getPointerDistance();
+        const mid = getPointerMidpoint();
+        const nextScale = clampScale(pinchStartScale * (dist / pinchStartDist));
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight / 2;
+        const startDx = pinchStartMidX - cx;
+        const startDy = pinchStartMidY - cy;
+        const ratio = nextScale / pinchStartScale;
+        const rawTx =
+          mid.x - cx - (startDx - pinchStartTx) * ratio;
+        const rawTy =
+          mid.y - cy - (startDy - pinchStartTy) * ratio;
+        const clamped = clampTranslation(nextScale, rawTx, rawTy);
+        scale = nextScale;
+        tx = clamped.tx;
+        ty = clamped.ty;
+        renderTransform(false);
+        return;
+      }
+
+      if (pointers.size === 1) {
+        const moveX = event.clientX - panStartX;
+        const moveY = event.clientY - panStartY;
+        if (Math.hypot(moveX, moveY) > 6) {
+          didMove = true;
+        }
+        if (scale > 1.01) {
+          const clamped = clampTranslation(scale, panStartTx + moveX, panStartTy + moveY);
+          tx = clamped.tx;
+          ty = clamped.ty;
+          renderTransform(false);
+        }
+      }
+    });
+
+    const handlePointerEnd = (event: PointerEvent) => {
+      if (!pointers.has(event.pointerId)) return;
+      const wasSingle = pointers.size === 1;
+      pointers.delete(event.pointerId);
+
+      if (pointers.size < 2) {
+        pinchStartDist = 0;
+      }
+      if (pointers.size === 0) {
+        dialog.removeAttribute('data-dragging');
+      }
+
+      // 1손가락 핀치 종료 후 남은 손가락을 기준으로 팬 기준점 재설정
+      if (pointers.size === 1) {
+        const [remaining] = Array.from(pointers.values());
+        if (remaining) {
+          panStartX = remaining.x;
+          panStartY = remaining.y;
+          panStartTx = tx;
+          panStartTy = ty;
+        }
+      }
+
+      if (!wasSingle || hadMultiTouch || didMove) return;
+
+      // 이미지 바깥(어두운 배경) 탭/클릭 시 닫기
+      const imgRect = modalImg.getBoundingClientRect();
+      const clickedImage =
+        event.clientX >= imgRect.left &&
+        event.clientX <= imgRect.right &&
+        event.clientY >= imgRect.top &&
+        event.clientY <= imgRect.bottom;
+
+      if (!clickedImage) {
+        void closeLightbox();
+        return;
+      }
+
+      // 더블탭(터치) 또는 더블클릭(마우스)으로 1x ↔ 2x 토글
+      if (event.pointerType === 'touch' || event.pointerType === 'pen') {
+        const now = Date.now();
+        const isDoubleTap =
+          now - lastTapTime < DOUBLE_TAP_MS &&
+          Math.hypot(event.clientX - lastTapX, event.clientY - lastTapY) < DOUBLE_TAP_DIST;
+        if (isDoubleTap) {
+          lastTapTime = 0;
+          toggleZoomAt(event.clientX, event.clientY);
+        } else {
+          lastTapTime = now;
+          lastTapX = event.clientX;
+          lastTapY = event.clientY;
+        }
+      }
+    };
+
+    stage.addEventListener('pointerup', handlePointerEnd);
+    stage.addEventListener('pointercancel', handlePointerEnd);
+
+    modalImg.addEventListener('dblclick', (event) => {
+      event.preventDefault();
+      toggleZoomAt(event.clientX, event.clientY);
+    });
+
+    // 창 크기 변경 / 모바일 회전 시 이동 범위 재보정
+    window.addEventListener('resize', () => {
+      if (!dialog.open || scale <= 1.01) return;
+      const clamped = clampTranslation(scale, tx, ty);
+      tx = clamped.tx;
+      ty = clamped.ty;
+      renderTransform(false);
+    });
+
+    dialog.addEventListener('cancel', (event) => {
+      if (!supportsTopLayerExit()) {
+        event.preventDefault();
+        void closeLightbox();
+      }
+    });
+
+    dialog.addEventListener('close', () => {
+      dialog.removeAttribute('data-closing');
+      dialog.removeAttribute('data-dragging');
+      pointers.clear();
+      resetZoom(false);
+      modalImg.removeAttribute('src');
+      modalImg.alt = '';
+      captionEl.textContent = '';
+      captionEl.hidden = true;
+    });
+
+    const article = document.querySelector('.post-sheet');
+    if (!article) return;
+
+    const images = Array.from(article.querySelectorAll('img'));
+    for (const img of images) {
+      const parentLink = img.closest('a');
+      const isInNotProse = Boolean(img.closest('.not-prose'));
+
+      if (parentLink) {
+        const href = parentLink.getAttribute('href') || '';
+        if (!IMAGE_EXT_RE.test(href)) continue;
+
+        img.setAttribute('data-lightbox-trigger', '');
+        parentLink.addEventListener('click', (event) => {
+          if (
+            event.metaKey ||
+            event.ctrlKey ||
+            event.shiftKey ||
+            event.altKey ||
+            event.button !== 0
+          ) {
+            return;
+          }
+          event.preventDefault();
+          openLightbox(parentLink.href, img.alt || '');
+        });
+        continue;
+      }
+
+      if (isInNotProse) continue;
+
+      img.setAttribute('data-lightbox-trigger', '');
+      img.setAttribute('tabindex', '0');
+      img.setAttribute('role', 'button');
+      img.setAttribute(
+        'aria-label',
+        img.alt ? `이미지 확대 보기: ${img.alt}` : '이미지 확대 보기',
+      );
+
+      const triggerOpen = () => {
+        openLightbox(img.currentSrc || img.src, img.alt || '');
+      };
+
+      img.addEventListener('click', triggerOpen);
+      img.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          triggerOpen();
+        }
+      });
+    }
+  }
+
+  setupImageLightbox();
+  document.addEventListener('astro:page-load', setupImageLightbox);
+</script>

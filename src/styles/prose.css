@@ -142,6 +142,7 @@
 
   .prose img:not(:where(.not-prose, .not-prose *)) {
     @apply my-12 rounded-3xl shadow-sm;
+    cursor: zoom-in;
   }
 
   /* ── 곁텍스트(blockquote) ──
