@@ -40,14 +40,14 @@
   --color-dark-200: #b6bcc5;
   --color-warm-white: #f2f4f7;
 
-  /* 액센트 블루 스케일 (시그니처 #006fff) */
-  --color-accent-50: #e9f2ff;
-  --color-accent-100: #cfe2ff;
-  --color-accent-300: #7cb0ff;
-  --color-accent-400: #3d92ff;
-  --color-accent-500: #006fff;
-  --color-accent-600: #0059d6;
-  --color-accent-700: #0046ab;
+  /* 액센트 블루 스케일 (#166ee0 — 기존 #006fff에서 채도만 살짝 낮춘 블루) */
+  --color-accent-50: #ecf3fc;
+  --color-accent-100: #d4e4fa;
+  --color-accent-300: #80b2f0;
+  --color-accent-400: #458ae6;
+  --color-accent-500: #166ee0;
+  --color-accent-600: #135ec0;
+  --color-accent-700: #0f4b9c;
 
   /* ── 시맨틱 토큰 (라이트) ── */
   --color-bg-primary: #ffffff;
@@ -78,9 +78,9 @@
   --color-link: var(--color-accent-500);
   --color-link-hover: var(--color-accent-600);
   --color-accent: var(--color-accent-500);
-  --color-accent-soft: rgba(0, 111, 255, 0.1);
+  --color-accent-soft: rgba(22, 110, 224, 0.09);
 
-  --color-selection-bg: rgba(0, 111, 255, 0.16);
+  --color-selection-bg: rgba(22, 110, 224, 0.15);
   --color-selection-text: var(--color-accent-700);
 
   --color-bg-category: var(--color-accent-500);
@@ -94,10 +94,10 @@
 
   /* ── 배경 오로라 (모서리에만, 아주 옅게) — 라이트 ── */
   --backdrop:
-    radial-gradient(38% 42% at 2% 0%, rgba(0, 111, 255, 0.07) 0%, transparent 60%),
-    radial-gradient(36% 40% at 99% 2%, rgba(70, 150, 255, 0.05) 0%, transparent 60%),
-    radial-gradient(42% 46% at 98% 99%, rgba(40, 180, 255, 0.045) 0%, transparent 62%),
-    radial-gradient(36% 40% at 1% 99%, rgba(0, 111, 255, 0.045) 0%, transparent 60%);
+    radial-gradient(38% 42% at 2% 0%, rgba(22, 110, 224, 0.065) 0%, transparent 60%),
+    radial-gradient(36% 40% at 99% 2%, rgba(69, 138, 230, 0.045) 0%, transparent 60%),
+    radial-gradient(42% 46% at 98% 99%, rgba(56, 152, 230, 0.04) 0%, transparent 62%),
+    radial-gradient(36% 40% at 1% 99%, rgba(22, 110, 224, 0.04) 0%, transparent 60%);
 }
 
 /* ── 다크 오버라이드 ── */
@@ -126,12 +126,12 @@
   --color-border-tertiary: rgba(255, 255, 255, 0.06);
   --color-border-hover: rgba(255, 255, 255, 0.2);
 
-  --color-link: #4d97ff;
+  --color-link: #64a2f2;
   --color-link-hover: var(--color-accent-300);
-  --color-accent: #4d97ff;
-  --color-accent-soft: rgba(77, 151, 255, 0.16);
+  --color-accent: #64a2f2;
+  --color-accent-soft: rgba(100, 162, 242, 0.15);
 
-  --color-selection-bg: rgba(77, 151, 255, 0.24);
+  --color-selection-bg: rgba(100, 162, 242, 0.24);
   --color-selection-text: var(--color-accent-100);
 
   --color-bg-category: var(--color-accent-500);
@@ -143,8 +143,8 @@
     0 1px 2px rgba(0, 0, 0, 0.5), 0 10px 30px rgba(0, 0, 0, 0.34);
 
   --backdrop:
-    radial-gradient(42% 46% at 2% 0%, rgba(0, 120, 255, 0.13) 0%, transparent 58%),
-    radial-gradient(40% 44% at 99% 2%, rgba(70, 150, 255, 0.09) 0%, transparent 58%),
-    radial-gradient(44% 48% at 98% 99%, rgba(40, 180, 255, 0.07) 0%, transparent 60%),
-    radial-gradient(38% 42% at 1% 99%, rgba(0, 120, 255, 0.08) 0%, transparent 58%);
+    radial-gradient(42% 46% at 2% 0%, rgba(40, 122, 230, 0.12) 0%, transparent 58%),
+    radial-gradient(40% 44% at 99% 2%, rgba(82, 148, 235, 0.085) 0%, transparent 58%),
+    radial-gradient(44% 48% at 98% 99%, rgba(60, 156, 230, 0.065) 0%, transparent 60%),
+    radial-gradient(38% 42% at 1% 99%, rgba(40, 122, 230, 0.075) 0%, transparent 58%);
 }
