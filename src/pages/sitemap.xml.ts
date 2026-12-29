@@ -1,6 +1,5 @@
 import type { APIContext } from 'astro';
 import { getPublishedPosts } from '../utils/posts';
-import { getArchivedTags } from '../utils/tags';
 import { getAlgorithms } from '../utils/algorithms';
 
 type ChangeFrequency = 'daily' | 'weekly' | 'monthly' | 'yearly';
@@ -102,17 +101,6 @@ export async function GET(context: APIContext) {
       : {}),
   }));
 
-  // 태그 아카이브는 글이 새로 붙을 때 목록이 바뀌므로, 그 태그에서 가장 최근
-  // 글의 시점을 페이지 변경 시점으로 삼는다.
-  const tagEntries: SitemapEntry[] = (await getArchivedTags()).map((group) => ({
-    loc: new URL(`/tags/${group.slug}/`, site).href,
-    lastmod: (
-      group.posts[0].data.updatedDate ?? group.posts[0].data.pubDate
-    ).toISOString(),
-    changefreq: 'weekly',
-    priority: 0.6,
-  }));
-
   const algorithmEntries: SitemapEntry[] = (await getAlgorithms()).map(
     (entry) => ({
       loc: new URL(`/algorithm/${entry.id}/`, site).href,
@@ -122,10 +110,12 @@ export async function GET(context: APIContext) {
     }),
   );
 
+  // 태그 아카이브는 글 목록만 반복돼 초기 크롤링 효율을 떨어뜨릴 수 있어 sitemap에서 제외하고
+  // 본문 콘텐츠(/post/, /algorithm/)와 핵심 정적 페이지에 크롤링 버짓을 집중한다.
   const body = `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"
         xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-${[...staticEntries, ...tagEntries, ...postEntries, ...algorithmEntries].map(renderEntry).join('\n')}
+${[...staticEntries, ...postEntries, ...algorithmEntries].map(renderEntry).join('\n')}
 </urlset>
 `;
 
