@@ -1,0 +1,73 @@
+<div class="water-floor" aria-hidden="true">
+  <svg class="water-floor-svg" viewBox="0 0 1440 72" preserveAspectRatio="none">
+    <path
+      class="water-layer water-layer--back"
+      d="M-720 34 Q-540 16 -360 34 T0 34 T360 34 T720 34 T1080 34 T1440 34 T1800 34 T2160 34 V72 H-720 Z"
+    ></path>
+    <path
+      class="water-layer water-layer--front"
+      d="M-720 42 Q-540 26 -360 42 T0 42 T360 42 T720 42 T1080 42 T1440 42 T1800 42 T2160 42 V72 H-720 Z"
+    ></path>
+  </svg>
+</div>
+
+<style>
+  .water-floor {
+    position: relative;
+    width: 100vw;
+    margin-left: calc(50% - 50vw);
+    margin-top: 24px;
+    /* SiteLayout main pb-6(24px)을 상쇄해 푸터 경계에 수면이 정확히 닿게 한다 */
+    margin-bottom: -24px;
+    height: 44px;
+    overflow: hidden;
+    pointer-events: none;
+  }
+  .water-floor-svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+  }
+  .water-layer--back {
+    fill: rgba(0, 111, 255, 0.045);
+    animation: water-drift-back 24s linear infinite;
+  }
+  .water-layer--front {
+    fill: rgba(0, 111, 255, 0.075);
+    animation: water-drift-front 17s linear infinite;
+  }
+  :global(.dark) .water-layer--back {
+    fill: rgba(77, 151, 255, 0.08);
+  }
+  :global(.dark) .water-layer--front {
+    fill: rgba(77, 151, 255, 0.13);
+  }
+  @keyframes water-drift-front {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(720px);
+    }
+  }
+  @keyframes water-drift-back {
+    from {
+      transform: translateX(0);
+    }
+    to {
+      transform: translateX(-720px);
+    }
+  }
+  @media (max-width: 639px) {
+    .water-floor {
+      height: 32px;
+      margin-top: 16px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .water-layer--back,
+    .water-layer--front {
+      animation: none;
+    }
+  }
+</style>
