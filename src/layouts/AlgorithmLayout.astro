@@ -27,7 +27,7 @@ const BASE = import.meta.env.BASE_URL;
 >
   <!-- 코드와 도형을 나란히 두려면 폭이 필요하다. 짧은 글이라 목차 사이드바는 두지 않는다. -->
   <div class="mx-auto mt-6 max-w-5xl sm:mt-10">
-    <article class="surface algo-sheet rounded-3xl px-5 py-8 sm:px-10 sm:py-12">
+    <article class="surface algo-sheet rounded-3xl px-4 py-6 sm:px-10 sm:py-12">
       <a
         href={`${BASE}algorithm/`}
         class="press inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-semibold text-token-nav transition-colors hover:bg-token-hover hover:text-token-primary"
@@ -49,10 +49,10 @@ const BASE = import.meta.env.BASE_URL;
         }
       </div>
 
-      <h1 class="mt-4 text-3xl font-bold leading-[1.15] tracking-tight text-token-primary break-keep sm:text-[42px]">
+      <h1 class="mt-4 text-2xl font-bold leading-[1.2] tracking-tight text-token-primary break-keep sm:text-[42px] sm:leading-[1.15]">
         {title}
       </h1>
-      <p class="mt-3 text-lg text-token-secondary break-keep sm:text-xl">{summary}</p>
+      <p class="mt-2.5 text-base text-token-secondary break-keep sm:mt-3 sm:text-xl">{summary}</p>
 
       <!-- 대표 문제: 본문을 읽기 전에 어떤 문제로 확인하면 되는지부터 보여준다. -->
       <section class="mt-8" aria-label="대표 문제">
@@ -83,7 +83,7 @@ const BASE = import.meta.env.BASE_URL;
         </ul>
       </section>
 
-      <div class="prose prose-lg mt-10 max-w-none">
+      <div class="prose sm:prose-lg mt-8 sm:mt-10 max-w-none">
         <slot />
       </div>
 

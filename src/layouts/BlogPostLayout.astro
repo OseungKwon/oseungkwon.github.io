@@ -39,7 +39,7 @@ const tagLinks = await getTagLinks(post);
   readingProgress
 >
   <div class="mx-auto mt-6 flex max-w-4xl gap-10 sm:mt-10 xl:max-w-6xl">
-    <article class="surface post-sheet min-w-0 flex-1 rounded-3xl px-5 py-8 sm:px-10 sm:py-12">
+    <article class="surface post-sheet min-w-0 flex-1 rounded-3xl px-4 py-6 sm:px-10 sm:py-12">
       <PostBackButton />
 
       <div class="mt-6 flex flex-wrap items-center gap-3">
@@ -49,11 +49,11 @@ const tagLinks = await getTagLinks(post);
         <span class="font-mono text-[13px] text-token-date">{dateLabel}</span>
       </div>
 
-      <h1 class="mt-4 text-3xl font-bold leading-[1.15] tracking-tight text-token-primary break-keep break-words sm:text-[42px]" style="scroll-margin-top: 4rem;">
+      <h1 class="mt-4 text-2xl font-bold leading-[1.2] tracking-tight text-token-primary break-keep break-words sm:text-[42px] sm:leading-[1.15]" style="scroll-margin-top: 4rem;">
         {post.data.title}
       </h1>
       {post.data.subtitle && (
-        <p class="mt-3 text-lg text-token-secondary sm:text-xl">
+        <p class="mt-2.5 text-base text-token-secondary sm:mt-3 sm:text-xl">
           {post.data.subtitle}
         </p>
       )}
@@ -76,7 +76,7 @@ const tagLinks = await getTagLinks(post);
         )
       }
 
-      <div class="prose prose-lg mt-8 max-w-none">
+      <div class="prose sm:prose-lg mt-6 sm:mt-8 max-w-none">
         <slot />
       </div>
 
