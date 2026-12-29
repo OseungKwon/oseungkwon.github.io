@@ -213,67 +213,6 @@
     color: var(--color-text-tertiary);
   }
 
-  /* ── 게이지: 비율·진행도 ── */
-  .demo-meter {
-    overflow: hidden;
-    height: 0.375rem;
-    border-radius: 9999px;
-    background-color: var(--color-bg-tertiary);
-  }
-
-  .demo-meter__fill {
-    height: 100%;
-    border-radius: inherit;
-    background-color: var(--color-accent);
-    transition: width 0.12s linear;
-  }
-
-  /* ── 슬라이더 ──
-     네이티브 range는 트랙과 손잡이를 OS 액센트 색으로 칠한다. 데모 안에서
-     혼자 다른 색이 되므로 토큰으로 다시 칠한다. */
-  .demo-range {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 9rem;
-    max-width: 100%;
-    height: 1.125rem;
-    margin: 0;
-    background: transparent;
-    cursor: pointer;
-  }
-
-  .demo-range::-webkit-slider-runnable-track {
-    height: 0.25rem;
-    border-radius: 9999px;
-    background-color: var(--color-border-secondary);
-  }
-
-  .demo-range::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 0.875rem;
-    height: 0.875rem;
-    /* 트랙(0.25rem) 중앙에 손잡이(0.875rem)를 올린다. */
-    margin-top: -0.3125rem;
-    border: 2px solid var(--surface-bg);
-    border-radius: 9999px;
-    background-color: var(--color-accent);
-  }
-
-  .demo-range::-moz-range-track {
-    height: 0.25rem;
-    border-radius: 9999px;
-    background-color: var(--color-border-secondary);
-  }
-
-  .demo-range::-moz-range-thumb {
-    width: 0.875rem;
-    height: 0.875rem;
-    border: 2px solid var(--surface-bg);
-    border-radius: 9999px;
-    background-color: var(--color-accent);
-  }
-
   /* ── 라벨·배지·안내문 ── */
   .demo-label {
     font-size: 0.8125rem;
@@ -291,12 +230,6 @@
     font-size: 0.6875rem;
     font-weight: 600;
     color: var(--color-link);
-  }
-
-  .demo-note {
-    font-size: 0.8125rem;
-    line-height: 1.65;
-    color: var(--color-text-secondary);
   }
 
   .demo-code {

@@ -14,20 +14,11 @@
   .bg-token-tertiary {
     background-color: var(--color-bg-tertiary);
   }
-  .bg-token-header {
-    background-color: var(--color-bg-header);
-  }
   .bg-token-card {
     background-color: var(--color-bg-card);
   }
   .bg-token-image {
     background-color: var(--color-bg-image);
-  }
-  .bg-token-code {
-    background-color: var(--color-bg-code);
-  }
-  .bg-token-code-block {
-    background-color: var(--color-bg-code-block);
   }
   .bg-token-hover {
     background-color: var(--color-bg-hover);
@@ -52,12 +43,6 @@
   .text-token-nav {
     color: var(--color-text-nav);
   }
-  .text-token-code {
-    color: var(--color-text-code);
-  }
-  .text-token-code-block {
-    color: var(--color-text-code-block);
-  }
 
   /* 테두리 색상 */
   .border-token-primary {
@@ -66,9 +51,6 @@
   .border-token-secondary {
     border-color: var(--color-border-secondary);
   }
-  .border-token-tertiary {
-    border-color: var(--color-border-tertiary);
-  }
   .border-token-hover {
     border-color: var(--color-border-hover);
   }
@@ -76,9 +58,6 @@
   /* 링크 색상 */
   .text-token-link {
     color: var(--color-link);
-  }
-  .text-token-link-hover {
-    color: var(--color-link-hover);
   }
 
   /* 카테고리 배지 색상 */
@@ -92,9 +71,6 @@
   /* 시그니처 액센트 (오승) */
   .text-token-accent {
     color: var(--color-accent);
-  }
-  .bg-token-accent {
-    background-color: var(--color-accent);
   }
   .bg-token-accent-soft {
     background-color: var(--color-accent-soft);
