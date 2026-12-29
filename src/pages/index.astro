@@ -55,6 +55,7 @@ const groups = await getTagGroups();
 
     <nav id="topics" class="topic-bar" aria-label="글 주제 필터">
       <div class="filter-chips" role="group" aria-label="주제 필터">
+        <span class="filter-indicator" data-filter-indicator aria-hidden="true"></span>
         <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">
           All <span class="chip-count" data-visible-count>{posts.length}</span>
         </button>
@@ -111,10 +112,23 @@ const groups = await getTagGroups();
 
 <script>
   const buttons = document.querySelectorAll<HTMLButtonElement>('[data-filter]');
+  const indicator = document.querySelector<HTMLElement>('[data-filter-indicator]');
   const items = document.querySelectorAll<HTMLElement>('.archive-item');
   const yearGroups = document.querySelectorAll<HTMLElement>('[data-year-group]');
   const totalCountEl = document.querySelector<HTMLElement>('[data-visible-count]');
   const emptyEl = document.querySelector<HTMLElement>('[data-empty-filter]');
+
+  const moveIndicator = (target: HTMLElement | null, animate = true) => {
+    if (!indicator || !target) return;
+    if (!animate) indicator.style.transition = 'none';
+    indicator.style.width = `${target.offsetWidth}px`;
+    indicator.style.transform = `translateX(${target.offsetLeft}px)`;
+    indicator.style.opacity = '1';
+    if (!animate) {
+      indicator.getBoundingClientRect();
+      indicator.style.transition = '';
+    }
+  };
 
   const applyFilter = (filter: string) => {
     let totalVisible = 0;
@@ -135,11 +149,15 @@ const groups = await getTagGroups();
     if (totalCountEl) totalCountEl.textContent = String(totalVisible);
     if (emptyEl) emptyEl.hidden = totalVisible > 0;
 
+    let activeBtn: HTMLButtonElement | null = null;
     buttons.forEach((btn) => {
       const active = btn.dataset.filter === filter;
       btn.classList.toggle('is-active', active);
       btn.setAttribute('aria-pressed', String(active));
+      if (active) activeBtn = btn;
     });
+
+    moveIndicator(activeBtn, true);
   };
 
   buttons.forEach((btn) => {
@@ -147,6 +165,15 @@ const groups = await getTagGroups();
       applyFilter(btn.dataset.filter ?? 'all');
     });
   });
+
+  const syncIndicator = () => {
+    const current = document.querySelector<HTMLElement>('.filter-chip.is-active');
+    moveIndicator(current, false);
+  };
+
+  syncIndicator();
+  window.addEventListener('resize', syncIndicator, { passive: true });
+  document.fonts?.ready.then(syncIndicator);
 </script>
 
 <style>
@@ -164,6 +191,7 @@ const groups = await getTagGroups();
     gap: 16px;
   }
   .filter-chips {
+    position: relative;
     display: flex;
     flex: 1 1 auto;
     min-width: 0;
@@ -175,6 +203,19 @@ const groups = await getTagGroups();
   .filter-chips::-webkit-scrollbar {
     display: none;
   }
+  .filter-indicator {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    height: 1.5px;
+    border-radius: 1px;
+    background-color: var(--color-text-primary);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+      width 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  }
   .filter-chip {
     position: relative;
     display: inline-flex;
@@ -184,25 +225,25 @@ const groups = await getTagGroups();
     min-height: 40px;
     padding: 0 2px;
     border: 0;
-    border-bottom: 1.5px solid transparent;
-    margin-bottom: -1px;
     background: transparent;
     font-size: 13px;
     font-weight: 450;
     color: var(--color-text-date);
     cursor: pointer;
     white-space: nowrap;
-    transition:
-      color 0.15s ease,
-      border-color 0.15s ease;
+    transition: color 0.15s ease;
   }
   .filter-chip:hover {
     color: var(--color-text-primary);
   }
   .filter-chip.is-active {
-    border-bottom-color: var(--color-text-primary);
     color: var(--color-text-primary);
     font-weight: 600;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .filter-indicator {
+      transition: none;
+    }
   }
   .chip-count {
     font-variant-numeric: tabular-nums;
