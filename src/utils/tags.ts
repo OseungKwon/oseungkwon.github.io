@@ -55,6 +55,30 @@ export interface TagGroup {
 
 export const normalizeTag = (tag: string) => TAG_ALIASES[tag] ?? tag;
 
+/**
+ * 홈 글 목록의 메타 줄에 표시할 영문 주제 라벨.
+ * 태그 아카이브 URL·표기(한글 포함)는 유지하면서 목록에서만 영문으로 통일한다.
+ */
+const TOPIC_LABELS: Record<string, string> = {
+  인프라: 'Infra',
+  '클린 아키텍처': 'Clean Architecture',
+  트래킹: 'Tracking',
+  학습: 'Learning',
+  '디자인 시스템': 'Design System',
+  아키텍처: 'Architecture',
+  '컴파운드 컴포넌트 패턴': 'Compound Components',
+  프론트엔드: 'Frontend',
+  '성능 최적화': 'Performance',
+  '함수형 프로그래밍': 'Functional Programming',
+  '도메인 모델링': 'Domain Modeling',
+  리팩터링: 'Refactoring',
+};
+
+export const formatTopicLabel = (tag: string) => {
+  const name = normalizeTag(tag);
+  return TOPIC_LABELS[name] ?? name;
+};
+
 export const tagSlug = (tag: string) => {
   const name = normalizeTag(tag);
   return (
