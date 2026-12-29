@@ -1,7 +1,6 @@
 ---
 import SiteLayout from '../layouts/SiteLayout.astro';
 import ArchivePostItem from '../components/ArchivePostItem.astro';
-import WaveHorizon from '../components/WaveHorizon.astro';
 import { getPublishedPosts } from '../utils/posts';
 import { formatTopicLabel, getTagGroups } from '../utils/tags';
 
@@ -53,7 +52,6 @@ const groups = await getTagGroups();
 <SiteLayout>
   <div class="home-archive">
     <h1 class="sr-only">오승의 기술블로그 글 목록</h1>
-    <WaveHorizon />
 
     <nav id="topics" class="topic-bar" aria-label="글 주제 필터">
       <div class="filter-chips" role="group" aria-label="주제 필터">
