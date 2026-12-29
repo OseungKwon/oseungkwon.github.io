@@ -57,7 +57,7 @@ const groups = await getTagGroups();
       <div class="filter-chips" role="group" aria-label="주제 필터">
         <span class="filter-indicator" data-filter-indicator aria-hidden="true"></span>
         <button type="button" class="filter-chip is-active" data-filter="all" aria-pressed="true">
-          All <span class="chip-count" data-visible-count>{posts.length}</span>
+          All <span class="chip-count">{posts.length}</span>
         </button>
         {
           filterTopics.map((topic) => (
@@ -115,7 +115,6 @@ const groups = await getTagGroups();
   const indicator = document.querySelector<HTMLElement>('[data-filter-indicator]');
   const items = document.querySelectorAll<HTMLElement>('.archive-item');
   const yearGroups = document.querySelectorAll<HTMLElement>('[data-year-group]');
-  const totalCountEl = document.querySelector<HTMLElement>('[data-visible-count]');
   const emptyEl = document.querySelector<HTMLElement>('[data-empty-filter]');
 
   const moveIndicator = (target: HTMLElement | null, animate = true) => {
@@ -146,7 +145,6 @@ const groups = await getTagGroups();
       if (countEl) countEl.textContent = String(visibleInYear);
     });
 
-    if (totalCountEl) totalCountEl.textContent = String(totalVisible);
     if (emptyEl) emptyEl.hidden = totalVisible > 0;
 
     let activeBtn: HTMLButtonElement | null = null;
