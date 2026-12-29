@@ -11,6 +11,7 @@
         id="toc-scroll"
         class="toc-scroll max-h-[calc(100vh-10rem)] overflow-x-hidden overflow-y-auto overscroll-contain"
       >
+        <div id="toc-active-bar" class="toc-active-bar" aria-hidden="true"></div>
         <ul id="toc-list"></ul>
       </div>
     </div>
@@ -23,10 +24,11 @@
     const tocList = document.getElementById('toc-list');
     const scroller = document.getElementById('toc-scroll');
     const thumb = document.getElementById('toc-thumb');
+    const activeBar = document.getElementById('toc-active-bar');
     // 페이지 제목(article 직속 h1)은 제외하고 본문(.prose) 헤딩만 대상으로 한다.
     const content = document.querySelector('article .prose');
 
-    if (!toc || !tocList || !scroller || !thumb || !content) return;
+    if (!toc || !tocList || !scroller || !thumb || !activeBar || !content) return;
 
     // not-prose 영역(인터랙티브 데모 등)의 헤딩은 본문 목차가 아니다.
     // 데모 안에서 상태 제목을 h3로 쓰면 목차에 '버튼에서 탐색을 시작합니다.'
@@ -105,6 +107,20 @@
     }
 
     let ticking = false;
+    let barInitialized = false;
+
+    function syncActiveBar(link: HTMLAnchorElement | undefined) {
+      if (!link || !activeBar) return;
+      if (!barInitialized) activeBar.style.transition = 'none';
+      activeBar.style.transform = `translateY(${link.offsetTop}px)`;
+      activeBar.style.height = `${link.offsetHeight}px`;
+      activeBar.style.opacity = '1';
+      if (!barInitialized) {
+        activeBar.getBoundingClientRect();
+        activeBar.style.transition = '';
+        barInitialized = true;
+      }
+    }
 
     function updateActiveSection() {
       // 본문이 position:relative 컨테이너 안에 있어도 정확하도록 뷰포트 기준으로 판정
@@ -117,6 +133,7 @@
         link.classList.toggle('active', i === activeIndex);
       });
 
+      syncActiveBar(links[activeIndex]);
       keepActiveVisible(links[activeIndex]);
       updateScrollIndicator();
       ticking = false;
@@ -130,7 +147,10 @@
     });
 
     scroller.addEventListener('scroll', updateScrollIndicator, { passive: true });
-    window.addEventListener('resize', updateScrollIndicator);
+    window.addEventListener('resize', () => {
+      updateScrollIndicator();
+      syncActiveBar(links.find((link) => link.classList.contains('active')));
+    });
 
     updateActiveSection();
   }
@@ -247,10 +267,30 @@
     color: var(--color-text-primary);
   }
 
-  /* 활성 항목 — 시그니처 오승 액센트 (텍스트 + 레일 마커) */
+  /* 활성 항목 슬라이딩 바 — 레일 위에서 현재 섹션 위치·높이로 부드럽게 이동한다 */
+  #table-of-contents .toc-active-bar {
+    position: absolute;
+    top: 0;
+    left: 0;
+    z-index: 2;
+    width: 2px;
+    border-radius: 1px;
+    background: var(--color-accent);
+    opacity: 0;
+    pointer-events: none;
+    transition:
+      transform 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+      height 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #table-of-contents .toc-active-bar {
+      transition: none;
+    }
+  }
+
+  /* 활성 항목 — 시그니처 오승 액센트 (텍스트 색만 강조하고 바는 toc-active-bar가 담당) */
   #table-of-contents .toc-link.active {
     color: var(--color-accent);
-    border-left-color: var(--color-accent);
     font-weight: 600;
   }
 </style>
