@@ -338,6 +338,19 @@ const groups = await getTagGroups();
     gap: 28px;
     margin-top: 20px;
   }
+  .post-groups :global(.archive-item) {
+    transition: opacity 0.2s ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .post-groups:has(:global(.archive-item:hover)) :global(.archive-item:not(:hover)) {
+      opacity: 0.52;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .post-groups :global(.archive-item) {
+      transition: none;
+    }
+  }
   .empty-filter {
     padding-block: 48px;
     text-align: center;
