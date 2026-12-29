@@ -42,10 +42,27 @@ body {
 body::before {
   content: '';
   position: fixed;
-  inset: 0;
+  inset: -4%;
   z-index: -1;
   pointer-events: none;
   background-image: var(--backdrop);
+  will-change: transform, opacity;
+  animation: backdrop-caustics 18s ease-in-out infinite alternate;
+}
+
+@keyframes backdrop-caustics {
+  0% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.9;
+  }
+  50% {
+    transform: translate3d(1.2%, -0.8%, 0) scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: translate3d(-1%, 1%, 0) scale(1.015);
+    opacity: 0.92;
+  }
 }
 
 body.no-backdrop::before {
@@ -114,5 +131,8 @@ li p {
 @media (prefers-reduced-motion: reduce) {
   @view-transition {
     navigation: none;
+  }
+  body::before {
+    animation: none;
   }
 }
