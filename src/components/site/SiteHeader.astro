@@ -47,14 +47,14 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
         <g clip-path="url(#hdr-round)">
           <rect width="128" height="128" fill="url(#hdr-mark)"></rect>
           <path
-            class="hdr-wave hdr-wave--back"
-            d="M-128 0 H256 V66 Q224 46 192 66 T128 66 T64 66 T0 66 T-64 66 T-128 66 Z"
+            data-logo-wave-back
+            d="M0 0 H128 V68 Q64 64 0 68 Z"
             fill="#fff"
-            opacity="0.14"
+            opacity="0.1"
           ></path>
           <path
-            class="hdr-wave hdr-wave--front"
-            d="M-128 0 H256 V58 Q224 34 192 58 T128 58 T64 58 T0 58 T-64 58 T-128 58 Z"
+            data-logo-wave
+            d="M0 0 H128 V62 Q64 58 0 62 Z"
             fill="#fff"
             opacity="0.22"
           ></path>
@@ -167,6 +167,103 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
       if (event.matches) mobileNav.open = false;
     });
   }
+
+  // 평상시에도 잔잔히 흐르는 파도 + 인터랙션 시 파고·속도가 부드럽게 높아졌다 가라앉는 물결
+  const frontWave = document.querySelector<SVGPathElement>('[data-logo-wave]');
+  const backWave = document.querySelector<SVGPathElement>('[data-logo-wave-back]');
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  if (frontWave && backWave && !reducedMotion.matches) {
+    let phase = 0;
+    let phaseBack = 2.1;
+    let energy = 0; // 0(잔잔) ~ 1(인터랙션으로 파고 상승)
+    let targetEnergy = 0;
+    let lastX: number | null = null;
+    let lastScrollY = window.scrollY;
+    let rafId = 0;
+
+    const buildWavePath = (baseY: number, amp: number, p: number) => {
+      const k = (Math.PI * 2) / 128;
+      const y0 = baseY + Math.sin(p) * amp;
+      const y1 = baseY + Math.sin(p + 32 * k) * amp;
+      const y2 = baseY + Math.sin(p + 64 * k) * amp;
+      const y3 = baseY + Math.sin(p + 96 * k) * amp;
+      const y4 = baseY + Math.sin(p + 128 * k) * amp;
+      return `M0 0 H128 V${y4.toFixed(1)} C112 ${y3.toFixed(1)} 80 ${y2.toFixed(1)} 64 ${y2.toFixed(1)} C48 ${y2.toFixed(1)} 16 ${y1.toFixed(1)} 0 ${y0.toFixed(1)} Z`;
+    };
+
+    const tick = () => {
+      // targetEnergy는 서서히 가라앉고, 실제 energy는 그 뒤를 부드럽게 따라간다
+      targetEnergy *= 0.97;
+      if (targetEnergy < 0.002) targetEnergy = 0;
+      energy += (targetEnergy - energy) * 0.08;
+
+      const speed = 1 + energy * 1.15;
+      phase += 0.026 * speed;
+      phaseBack -= 0.018 * speed;
+
+      const frontAmp = 5.5 + energy * 6.5;
+      const backAmp = 4.2 + energy * 5;
+
+      frontWave.setAttribute('d', buildWavePath(64, frontAmp, phase));
+      backWave.setAttribute('d', buildWavePath(70, backAmp, phaseBack));
+
+      rafId = requestAnimationFrame(tick);
+    };
+
+    const boost = (amount: number) => {
+      targetEnergy = Math.min(1, targetEnergy + amount);
+    };
+
+    const start = () => {
+      if (!rafId && !document.hidden) rafId = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (rafId) {
+        cancelAnimationFrame(rafId);
+        rafId = 0;
+      }
+    };
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) stop();
+      else start();
+    });
+
+    window.addEventListener(
+      'pointermove',
+      (e) => {
+        if (lastX === null) {
+          lastX = e.clientX;
+          return;
+        }
+        const dx = Math.abs(e.clientX - lastX);
+        lastX = e.clientX;
+        if (dx > 3) boost(Math.min(dx * 0.004, 0.14));
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      'pointerdown',
+      () => {
+        boost(0.45);
+      },
+      { passive: true },
+    );
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const dy = Math.abs(window.scrollY - lastScrollY);
+        lastScrollY = window.scrollY;
+        if (dy > 2) boost(Math.min(dy * 0.005, 0.25));
+      },
+      { passive: true },
+    );
+
+    start();
+  }
 </script>
 
 <style>
@@ -178,60 +275,14 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
     transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1);
   }
   .header-brand:hover .header-mark {
-    transform: scale(1.06);
+    transform: scale(1.05);
   }
   .header-brand:active .header-mark {
     transform: scale(0.94);
   }
-  .hdr-wave {
-    transform-box: fill-box;
-    transform-origin: center;
-  }
-  .header-brand:hover .hdr-wave--front,
-  .header-brand:focus-visible .hdr-wave--front {
-    animation: hdr-wave-flow 1.35s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  }
-  .header-brand:hover .hdr-wave--back,
-  .header-brand:focus-visible .hdr-wave--back {
-    animation: hdr-wave-flow-back 1.8s cubic-bezier(0.45, 0.05, 0.55, 0.95) infinite;
-  }
-  @keyframes hdr-wave-flow {
-    0% {
-      transform: translate3d(0, 0, 0) rotate(0deg);
-    }
-    25% {
-      transform: translate3d(28px, -4px, 0) rotate(-3deg);
-    }
-    50% {
-      transform: translate3d(64px, 3px, 0) rotate(2.5deg);
-    }
-    75% {
-      transform: translate3d(96px, -3px, 0) rotate(-1.5deg);
-    }
-    100% {
-      transform: translate3d(128px, 0, 0) rotate(0deg);
-    }
-  }
-  @keyframes hdr-wave-flow-back {
-    0% {
-      transform: translate3d(0, 0, 0);
-    }
-    50% {
-      transform: translate3d(-64px, 4px, 0);
-    }
-    100% {
-      transform: translate3d(-128px, 0, 0);
-    }
-  }
   @media (prefers-reduced-motion: reduce) {
     .header-mark {
       transition: none;
-    }
-    .header-brand:hover .hdr-wave--front,
-    .header-brand:focus-visible .hdr-wave--front,
-    .header-brand:hover .hdr-wave--back,
-    .header-brand:focus-visible .hdr-wave--back {
-      animation: none;
     }
   }
 
