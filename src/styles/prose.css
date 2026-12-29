@@ -51,7 +51,7 @@
   }
 
   .prose p:not(:where(.not-prose, .not-prose *)) {
-    @apply leading-[1.68] sm:leading-relaxed mb-5 sm:mb-6 text-[15px] sm:text-[17px];
+    @apply leading-[1.68] sm:leading-relaxed mb-5 sm:mb-6 text-[16px] sm:text-[17px];
     color: var(--color-text-primary) !important;
   }
 
@@ -112,7 +112,7 @@
 
   /* 좁은 표는 컨테이너를 꽉 채우고, 넓은 표는 내용 폭만큼 늘어나 래퍼 안에서 스크롤된다 */
   .prose .table-wrapper table {
-    @apply my-0 w-max min-w-full border-collapse text-[13px] sm:text-[15px];
+    @apply my-0 w-max min-w-full border-collapse text-[14px] sm:text-[15px];
   }
 
   /* 셀 공통: 한글은 글자 단위가 아니라 단어 단위로 줄바꿈해 가독성을 확보한다.
@@ -204,10 +204,10 @@
     --prose-aside-border: rgba(77, 151, 255, 0.2);
   }
 
-  /* 본문(모바일 15px, 데스크톱 17px)보다 한 단계 작게 둔다. 같은 크기로 두면 곁텍스트가 본문인 척하게
+  /* 본문(모바일 16px, 데스크톱 17px)보다 한 단계 작게 둔다. 같은 크기로 두면 곁텍스트가 본문인 척하게
      되고, 어디까지가 흐름이고 어디부터가 곁가지인지 흐려진다. */
   .prose blockquote p:not(:where(.not-prose, .not-prose *)) {
-    @apply text-[13.5px] sm:text-[15px] leading-[1.65] sm:leading-[1.75];
+    @apply text-[14.5px] sm:text-[15px] leading-[1.65] sm:leading-[1.75];
     color: var(--color-text-aside) !important;
   }
 
@@ -247,13 +247,13 @@
 
   /* 리스트 스타일 — 본문(p)과 동일한 폰트 크기·굵기·행간으로 맞춘다 */
   .prose ul:not(:where(.not-prose, .not-prose *)) {
-    @apply list-disc pl-5 sm:pl-6 mb-5 sm:mb-6 space-y-1.5 sm:space-y-2 text-[15px] sm:text-[17px] leading-[1.68] sm:leading-relaxed;
+    @apply list-disc pl-5 sm:pl-6 mb-5 sm:mb-6 space-y-1.5 sm:space-y-2 text-[16px] sm:text-[17px] leading-[1.68] sm:leading-relaxed;
     color: var(--color-text-primary) !important;
     font-weight: 450;
   }
 
   .prose ol:not(:where(.not-prose, .not-prose *)) {
-    @apply list-decimal pl-5 sm:pl-6 mb-5 sm:mb-6 space-y-1.5 sm:space-y-2 text-[15px] sm:text-[17px] leading-[1.68] sm:leading-relaxed;
+    @apply list-decimal pl-5 sm:pl-6 mb-5 sm:mb-6 space-y-1.5 sm:space-y-2 text-[16px] sm:text-[17px] leading-[1.68] sm:leading-relaxed;
     color: var(--color-text-primary) !important;
     font-weight: 450;
   }
