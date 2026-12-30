@@ -69,6 +69,12 @@ body.no-backdrop::before {
   display: none;
 }
 
+@media (max-width: 639px) {
+  body::before {
+    display: none;
+  }
+}
+
 li {
   margin: 0;
 }

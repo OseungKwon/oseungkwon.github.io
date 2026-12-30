@@ -21,7 +21,6 @@ const mobileItems = [
   { label: '큐레이션', href: `${BASE}curation/`, active: isCuration },
   { label: '소개', href: `${BASE}about/`, active: isAbout },
 ];
-const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
 ---
 
 <script is:inline>
@@ -38,7 +37,7 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
 >
   <nav class="vt-navbar flex items-center justify-between gap-2 rounded-full py-2 pr-2 pl-3.5 sm:gap-3 sm:pl-6">
     <a href={BASE} class="header-brand flex min-w-0 items-center gap-2 text-token-primary" aria-label="오승의 기술블로그 홈">
-      <svg class="header-mark h-[22px] w-[22px] shrink-0" viewBox="0 0 128 128" aria-hidden="true">
+      <svg class="header-mark h-6 w-6 shrink-0 sm:h-[22px] sm:w-[22px]" viewBox="0 0 128 128" aria-hidden="true">
         <defs>
           <linearGradient id="hdr-mark" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stop-color="#3d97ff"></stop>
@@ -69,10 +68,12 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
 
     <div class="header-actions flex shrink-0 items-center gap-0.5 sm:gap-1">
       <details class="mobile-nav sm:hidden" data-mobile-nav>
-        <summary aria-label={`현재 ${currentMenu}, 메뉴 펼치기`}>
-          <span>{currentMenu}</span>
-          <svg class="mobile-chevron" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="m6 9 6 6 6-6"></path>
+        <summary aria-label="메뉴 열기">
+          <svg class="mobile-icon-open h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M4 7h16M4 12h16M4 17h16"></path>
+          </svg>
+          <svg class="mobile-icon-close h-[18px] w-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <path d="M6 6l12 12M18 6 6 18"></path>
           </svg>
         </summary>
         <div class="mobile-nav-panel">
@@ -88,6 +89,18 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
               </a>
             ))
           }
+          <div class="mobile-nav-divider" aria-hidden="true"></div>
+          <button type="button" data-theme-toggle class="mobile-theme-row" aria-label="다크모드 토글">
+            <span class="dark:hidden">다크 모드</span>
+            <span class="hidden dark:inline">라이트 모드</span>
+            <svg class="theme-icon h-[16px] w-[16px] dark:hidden" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>
+            </svg>
+            <svg class="theme-icon hidden h-[16px] w-[16px] dark:block" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M21 12.8A9 9 0 1 1 11.2 3 7 7 0 0 0 21 12.8Z"></path>
+            </svg>
+          </button>
         </div>
       </details>
       <div class="nav-links hidden items-center gap-0.5 sm:flex">
@@ -136,7 +149,9 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
           About
         </a>
       </div>
-      <ThemeToggle />
+      <span class="hidden sm:inline-flex">
+        <ThemeToggle />
+      </span>
     </div>
   </nav>
 </header>
@@ -286,6 +301,45 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
 
     start();
   }
+
+  // 모바일(<640px)에서만 아래로 스크롤할 때 헤더를 숨기고, 위로 올리면 다시 보여 준다.
+  const siteHeader = document.querySelector<HTMLElement>('header');
+  if (siteHeader) {
+    const mobileQuery = window.matchMedia('(max-width: 639px)');
+    let prevY = window.scrollY;
+    let hidden = false;
+
+    const setHidden = (next: boolean) => {
+      if (hidden === next) return;
+      hidden = next;
+      siteHeader.classList.toggle('is-auto-hidden', next);
+    };
+
+    window.addEventListener(
+      'scroll',
+      () => {
+        const y = window.scrollY;
+        if (!mobileQuery.matches || mobileNav?.open || y <= 80) {
+          setHidden(false);
+          prevY = y;
+          return;
+        }
+        const delta = y - prevY;
+        if (delta > 8) {
+          setHidden(true);
+          prevY = y;
+        } else if (delta < -6) {
+          setHidden(false);
+          prevY = y;
+        }
+      },
+      { passive: true },
+    );
+
+    mobileQuery.addEventListener('change', (e) => {
+      if (!e.matches) setHidden(false);
+    });
+  }
 </script>
 
 <style>
@@ -349,42 +403,59 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
   }
 
   .mobile-nav {
-    position: relative;
+    position: static;
   }
   .mobile-nav summary {
-    display: flex;
-    min-height: 36px;
-    align-items: center;
-    gap: 4px;
-    padding: 6px 8px;
+    display: grid;
+    width: 36px;
+    height: 36px;
+    place-items: center;
     border-radius: 9999px;
     list-style: none;
-    font-size: 12px;
-    font-weight: 600;
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
     cursor: pointer;
     -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.16s ease;
+  }
+  .mobile-icon-close {
+    display: none;
+  }
+  .mobile-nav[open] .mobile-icon-open {
+    display: none;
+  }
+  .mobile-nav[open] .mobile-icon-close {
+    display: block;
   }
   .mobile-nav summary::-webkit-details-marker {
     display: none;
   }
   .mobile-nav[open] summary {
-    background: var(--color-bg-hover);
-    color: var(--color-text-primary);
-  }
-  .mobile-nav[open] .mobile-chevron {
-    transform: rotate(180deg);
+    background-color: var(--color-bg-hover);
   }
   .mobile-nav-panel {
     position: absolute;
-    top: calc(100% + 12px);
+    top: calc(100% + 10px);
     right: 0;
-    width: 192px;
+    z-index: 60;
+    width: 196px;
     padding: 6px;
-    border: 1px solid var(--color-border-primary);
-    border-radius: 18px;
-    background: var(--color-bg-card);
-    box-shadow: var(--surface-shadow);
+    border: 1px solid rgba(15, 23, 42, 0.1);
+    border-radius: 20px;
+    background: rgba(255, 255, 255, 0.96);
+    backdrop-filter: blur(24px) saturate(180%);
+    -webkit-backdrop-filter: blur(24px) saturate(180%);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 6px 16px rgba(15, 23, 42, 0.08),
+      0 18px 38px rgba(15, 23, 42, 0.14);
+  }
+  :global(.dark) .mobile-nav-panel {
+    border-color: rgba(255, 255, 255, 0.14);
+    background: rgba(20, 23, 30, 0.94);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      0 8px 20px rgba(0, 0, 0, 0.45),
+      0 20px 44px rgba(0, 0, 0, 0.55);
   }
   .mobile-nav-panel a {
     display: flex;
@@ -392,32 +463,85 @@ const currentMenu = mobileItems.find((item) => item.active)?.label ?? '메뉴';
     align-items: center;
     justify-content: space-between;
     gap: 12px;
-    padding: 10px 12px;
-    border-radius: 12px;
-    font-size: 14px;
+    padding: 10px 14px;
+    border-radius: 13px;
+    font-size: 14.5px;
+    font-weight: 500;
     color: var(--color-text-secondary);
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
   }
-  .mobile-nav-panel a:hover {
-    background: var(--color-bg-hover);
+  .mobile-nav-panel a:hover,
+  .mobile-nav-panel a:active {
+    background-color: var(--color-bg-hover);
     color: var(--color-text-primary);
   }
   .mobile-nav-panel a[aria-current='page'] {
-    background: var(--color-accent-soft);
-    color: var(--color-link);
+    color: var(--color-text-primary);
     font-weight: 600;
+    background-color: rgba(15, 23, 42, 0.045);
   }
+  :global(.dark) .mobile-nav-panel a[aria-current='page'] {
+    background-color: rgba(255, 255, 255, 0.08);
+  }
+  .mobile-nav-divider {
+    height: 1px;
+    margin: 5px 8px;
+    background-color: var(--color-border-primary);
+  }
+  .mobile-theme-row {
+    display: flex;
+    width: 100%;
+    min-height: 44px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 10px 14px;
+    border: 0;
+    border-radius: 13px;
+    background: transparent;
+    font-size: 14.5px;
+    font-weight: 500;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      color 0.15s ease;
+  }
+  .mobile-theme-row:hover,
+  .mobile-theme-row:active {
+    background-color: var(--color-bg-hover);
+    color: var(--color-text-primary);
+  }
+  .mobile-theme-row:focus-visible,
   .mobile-nav summary:focus-visible,
   .mobile-nav-panel a:focus-visible {
     outline: 2px solid var(--color-link);
     outline-offset: 2px;
   }
   @media (max-width: 639px) {
+    header {
+      transition:
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
+    }
+    header.is-auto-hidden {
+      transform: translateY(calc(-100% - 16px));
+      opacity: 0;
+      pointer-events: none;
+    }
     nav {
-      gap: 4px;
-      padding-inline: 14px;
+      gap: 8px;
+      padding: 7px 8px 7px 14px;
     }
     .header-brand {
-      gap: 6px;
+      gap: 8px;
+    }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    header {
+      transition: none;
     }
   }
 </style>

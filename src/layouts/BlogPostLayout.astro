@@ -44,17 +44,18 @@ const tagLinks = await getTagLinks(post);
   container="wide"
   readingProgress
 >
-  <div class="mx-auto mt-2 flex max-w-4xl gap-10 sm:mt-4 xl:max-w-6xl">
-    <article class="surface post-sheet min-w-0 flex-1 rounded-3xl px-4 py-5 sm:px-10 sm:pt-7 sm:pb-12">
-      <PostBackButton />
-
-      <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <span class="rounded-full bg-token-accent-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-token-link">
-          {category}
-        </span>
-        <span class="font-mono text-[13px] tabular-nums text-token-date">{dateLabel}</span>
-        <span class="text-[12px] text-token-tertiary" aria-hidden="true">·</span>
-        <span class="text-[13px] tabular-nums text-token-date">약 {readingMinutes}분</span>
+  <div class="mx-auto mt-3 flex max-w-4xl gap-10 sm:mt-6 xl:max-w-6xl">
+    <article class="surface post-sheet min-w-0 flex-1 rounded-3xl px-4 pt-3 pb-6 sm:px-10 sm:py-10">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1.5">
+          <span class="rounded-full bg-token-accent-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-token-link">
+            {category}
+          </span>
+          <span class="font-mono text-[13px] tabular-nums text-token-date">{dateLabel}</span>
+          <span class="hidden text-[12px] text-token-tertiary sm:inline" aria-hidden="true">·</span>
+          <span class="hidden text-[13px] tabular-nums text-token-date sm:inline">약 {readingMinutes}분</span>
+        </div>
+        <PostBackButton />
       </div>
 
       <h1 class="post-title mt-4 text-2xl font-bold leading-[1.22] tracking-tight text-token-primary sm:text-[40px] sm:leading-[1.18]" style="scroll-margin-top: 4rem;">
@@ -129,9 +130,9 @@ const tagLinks = await getTagLinks(post);
       /* main pb-6(1.5rem) 상쇄 → 푸터와 맞닿음 */
       margin-block-end: -1.5rem;
       border-radius: 0;
-      border-inline-width: 0;
-      border-block-end-width: 0;
+      border-width: 0;
       box-shadow: none;
+      background: transparent;
     }
   }
 </style>
