@@ -22,6 +22,7 @@ const TAG_SLUGS: Record<string, string> = {
   JavaScript: 'javascript',
   'Next.js': 'nextjs',
   AI: 'ai',
+  'Open Source': 'open-source',
   프론트엔드: 'frontend',
   아키텍처: 'architecture',
   '디자인 시스템': 'design-system',
