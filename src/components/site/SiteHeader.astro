@@ -302,19 +302,17 @@ const mobileItems = [
     start();
   }
 
-  // 모바일(<640px)에서 아래로 스크롤할 때 로고만 남긴 원형 유리 버튼으로 접고,
-  // 위로 스크롤하거나 접힌 로고를 탭하면 다시 전체 헤더를 펼친다.
+  // 모바일(<640px)에서 아래로 스크롤할 때 헤더를 위로 숨기고, 위로 올리면 다시 보여 준다.
   const siteHeader = document.querySelector<HTMLElement>('header');
-  const brandLink = document.querySelector<HTMLAnchorElement>('.header-brand');
   if (siteHeader) {
     const mobileQuery = window.matchMedia('(max-width: 639px)');
     let prevY = window.scrollY;
-    let collapsed = false;
+    let hidden = false;
 
-    const setCollapsed = (next: boolean) => {
-      if (collapsed === next) return;
-      collapsed = next;
-      siteHeader.classList.toggle('is-collapsed', next);
+    const setHidden = (next: boolean) => {
+      if (hidden === next) return;
+      hidden = next;
+      siteHeader.classList.toggle('is-auto-hidden', next);
     };
 
     const isReadingHeader = siteHeader.dataset.readingProgress === 'true';
@@ -325,30 +323,22 @@ const mobileItems = [
     };
     syncScrolled();
 
-    brandLink?.addEventListener('click', (event) => {
-      if (collapsed && mobileQuery.matches) {
-        event.preventDefault();
-        setCollapsed(false);
-        prevY = window.scrollY;
-      }
-    });
-
     window.addEventListener(
       'scroll',
       () => {
         const y = window.scrollY;
         syncScrolled();
         if (!mobileQuery.matches || mobileNav?.open || y <= 80) {
-          setCollapsed(false);
+          setHidden(false);
           prevY = y;
           return;
         }
         const delta = y - prevY;
         if (delta > 8) {
-          setCollapsed(true);
+          setHidden(true);
           prevY = y;
         } else if (delta < -6) {
-          setCollapsed(false);
+          setHidden(false);
           prevY = y;
         }
       },
@@ -356,7 +346,7 @@ const mobileItems = [
     );
 
     mobileQuery.addEventListener('change', (e) => {
-      if (!e.matches) setCollapsed(false);
+      if (!e.matches) setHidden(false);
     });
   }
 </script>
@@ -559,41 +549,27 @@ const mobileItems = [
     outline-offset: 2px;
   }
   @media (max-width: 639px) {
-    nav {
-      width: 100%;
-      height: 44px;
-      gap: 0;
-      padding: 0 4px 0 9px;
+    header {
       transition:
-        width 0.3s cubic-bezier(0.22, 1, 0.36, 1),
-        padding 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        transform 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease;
     }
-    .header-brand {
-      flex-shrink: 0;
-      gap: 8px;
-    }
-    .header-brand-name,
-    .header-actions {
-      transition: opacity 0.16s ease;
-    }
-    /* box-sizing:border-box + 1px 보더 기준 1+9+24+9+1=44px 정중앙 고정 */
-    header.is-collapsed nav {
-      width: 44px;
-      height: 44px;
-      padding: 0 9px;
-      overflow: hidden;
-    }
-    header.is-collapsed .header-brand-name,
-    header.is-collapsed .header-actions {
+    header.is-auto-hidden {
+      transform: translateY(calc(-100% - 16px));
       opacity: 0;
       pointer-events: none;
     }
+    nav {
+      height: 44px;
+      gap: 8px;
+      padding: 0 4px 0 9px;
+    }
+    .header-brand {
+      gap: 8px;
+    }
   }
   @media (prefers-reduced-motion: reduce) {
-    nav,
-    .header-brand,
-    .header-brand-name,
-    .header-actions {
+    header {
       transition: none;
     }
   }
