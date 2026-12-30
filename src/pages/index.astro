@@ -68,7 +68,12 @@ const groups = await getTagGroups();
         }
       </div>
       <details class="all-tags">
-        <summary>Tags</summary>
+        <summary>
+          <span>Tags</span>
+          <svg class="tags-chevron" width="12" height="12" viewBox="0 0 12 12" fill="none" aria-hidden="true">
+            <path d="M3 4.5L6 7.5L9 4.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" />
+          </svg>
+        </summary>
         <div class="topic-directory">
           {
             groups.map((group) => (
@@ -194,7 +199,7 @@ const groups = await getTagGroups();
     flex: 1 1 auto;
     min-width: 0;
     align-items: center;
-    gap: 18px;
+    gap: 14px;
     overflow-x: auto;
     scrollbar-width: none;
   }
@@ -251,16 +256,30 @@ const groups = await getTagGroups();
   }
   .all-tags {
     flex: none;
+    padding-left: 12px;
+    border-left: 1px solid var(--color-border-secondary);
   }
   .all-tags summary {
     display: inline-flex;
     align-items: center;
+    gap: 5px;
     min-height: 30px;
-    padding: 0 8px;
+    padding: 0 6px;
+    border-radius: 6px;
     font-size: 12.5px;
-    color: var(--color-text-date);
+    font-weight: 500;
+    color: var(--color-text-secondary);
     cursor: pointer;
     list-style: none;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
+  }
+  .tags-chevron {
+    transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  .all-tags[open] .tags-chevron {
+    transform: rotate(180deg);
   }
   .all-tags summary::-webkit-details-marker {
     display: none;
@@ -268,6 +287,7 @@ const groups = await getTagGroups();
   .all-tags[open] summary,
   .all-tags summary:hover {
     color: var(--color-text-primary);
+    background-color: var(--color-bg-hover);
   }
   .topic-directory {
     position: absolute;
@@ -360,6 +380,11 @@ const groups = await getTagGroups();
     .home-archive {
       padding-top: 16px;
       padding-bottom: 48px;
+    }
+    .filter-chips {
+      padding-right: 16px;
+      -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
+      mask-image: linear-gradient(to right, #000 calc(100% - 24px), transparent);
     }
     .post-groups {
       gap: 36px;

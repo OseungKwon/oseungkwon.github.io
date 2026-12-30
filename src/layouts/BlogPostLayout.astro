@@ -20,6 +20,12 @@ const dateLabel = post.data.pubDate.toLocaleDateString('en-us', {
   month: 'short',
   day: 'numeric',
 });
+const plainBody = (post.body ?? '')
+  .replace(/```[\s\S]*?```/g, ' ')
+  .replace(/<[^>]+>/g, ' ')
+  .replace(/[#>*_`[\]()]/g, ' ')
+  .replace(/\s+/g, '');
+const readingMinutes = Math.max(1, Math.round(plainBody.length / 500));
 const tagLinks = await getTagLinks(post);
 ---
 
@@ -38,18 +44,20 @@ const tagLinks = await getTagLinks(post);
   container="wide"
   readingProgress
 >
-  <div class="mx-auto mt-6 flex max-w-4xl gap-10 sm:mt-10 xl:max-w-6xl">
-    <article class="surface post-sheet min-w-0 flex-1 rounded-3xl px-4 py-6 sm:px-10 sm:py-12">
+  <div class="mx-auto mt-2 flex max-w-4xl gap-10 sm:mt-4 xl:max-w-6xl">
+    <article class="surface post-sheet min-w-0 flex-1 rounded-3xl px-4 py-5 sm:px-10 sm:pt-7 sm:pb-12">
       <PostBackButton />
 
-      <div class="mt-6 flex flex-wrap items-center gap-3">
+      <div class="mt-5 flex flex-wrap items-center gap-x-3 gap-y-1.5">
         <span class="rounded-full bg-token-accent-soft px-2.5 py-1 text-[11px] font-semibold uppercase tracking-wider text-token-link">
           {category}
         </span>
-        <span class="font-mono text-[13px] text-token-date">{dateLabel}</span>
+        <span class="font-mono text-[13px] tabular-nums text-token-date">{dateLabel}</span>
+        <span class="text-[12px] text-token-tertiary" aria-hidden="true">·</span>
+        <span class="text-[13px] tabular-nums text-token-date">약 {readingMinutes}분</span>
       </div>
 
-      <h1 class="mt-4 text-2xl font-bold leading-[1.2] tracking-tight text-token-primary break-keep break-words sm:text-[42px] sm:leading-[1.15]" style="scroll-margin-top: 4rem;">
+      <h1 class="post-title mt-4 text-2xl font-bold leading-[1.22] tracking-tight text-token-primary sm:text-[40px] sm:leading-[1.18]" style="scroll-margin-top: 4rem;">
         {post.data.title}
       </h1>
       {post.data.subtitle && (
@@ -108,6 +116,12 @@ const tagLinks = await getTagLinks(post);
 </SiteLayout>
 
 <style>
+  .post-title {
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    text-wrap: balance;
+    hyphens: none;
+  }
   @media (max-width: 639px) {
     .post-sheet {
       /* main px-4(1rem) 상쇄 → 좌우 풀블리드 */
