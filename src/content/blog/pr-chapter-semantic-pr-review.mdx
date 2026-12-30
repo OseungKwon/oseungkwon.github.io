@@ -1,0 +1,276 @@
+---
+title: '사람이 직접 읽는 코드 리뷰를 위한 pr-chapter'
+description: 'AI로 코드 작성 속도는 빨라졌지만 중요한 PR은 결국 사람이 직접 읽어야 합니다. 파일 순서 diff의 문맥 단절을 줄이기 위해 기능 흐름별로 변경 블록을 묶는 로컬 리뷰 도구 pr-chapter를 만든 과정과 설계를 정리합니다.'
+pubDate: '2026.12.30'
+category: 'tech'
+tags: ['AI', '코드 리뷰', 'PR', '개발 도구', 'TypeScript']
+draft: false
+---
+
+AI 코딩 도구를 쓰면서 코드를 작성하고 PR을 올리는 속도는 눈에 띄게 빨라졌지만, 정작 PR을 읽고 머지하기까지의 병목은 그대로 남았습니다. AI가 PR 리뷰를 대신해 주기도 하지만, 결제나 인증처럼 놓치면 장애로 이어지는 핵심 기능은 결국 사람이 직접 확인해야 합니다.
+
+문제는 GitHub의 기본 PR 화면이 변경된 파일을 단순히 알파벳 순서대로만 나열한다는 점입니다. 그러다 보니 한 기능을 고칠 때 설정, 타입, 핵심 로직, 호출부, 테스트가 여러 폴더에 흩어져 있어, 리뷰할 때마다 파일 목록을 위아래로 오가며 머릿속으로 기능 흐름을 다시 맞춰야 했습니다.
+
+이 불편을 줄여 보려고 **pr-chapter**를 만들었습니다.
+`pr-chapter`는 AI에게 코드 품질을 평가하게 하는 대신 diff의 **변경 블록**(한 파일에서 이어져 수정된 코드 덩어리, hunk)을 기능과 의미 단위로 묶어, 사람이 읽기 좋은 목차로 정리해 주는 로컬 리뷰 도구입니다.
+이 글에서는 `pr-chapter`를 만들며 잡은 기준과 원본 diff가 기능별 챕터로 바뀌는 구조를 정리해 보려고 합니다.
+
+<figure class="not-prose my-8">
+  <a href="/diagrams/pr-chapter/main-review.png" target="_blank" rel="noopener noreferrer" aria-label="pr-chapter 메인 리뷰 화면 원본 열기">
+    <img class="block h-auto w-full rounded-2xl border border-[var(--color-border)]" src="/diagrams/pr-chapter/main-review.png" alt="pr-chapter 메인 리뷰 화면. 좌측에 PR #2 기능별 챕터 5개와 91/91 hunks 매핑 100% 표시, 우측에 첫 번째 챕터 요약과 diff가 보인다." width="1024" height="640" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">PR #2(34개 파일, 변경 블록 91개)를 기능별 5개 챕터로 묶어 연 메인 리뷰 화면. 상단의 기능별/파일별 탭과 매핑 100% 표시로 원본 누락 여부를 바로 확인할 수 있습니다.</figcaption>
+</figure>
+
+---
+
+## pr-chapter를 만들며 세운 4가지 기준
+
+기존 AI 코드 리뷰 도구는 인라인 코멘트를 수십 개씩 달아 놓아서, 코드를 읽는 것보다 AI가 남긴 지적이 맞는지 다시 확인하는 데 시간이 더 들곤 했습니다. 이런 피로를 줄이려고 `pr-chapter`에서는 AI의 역할을 처음부터 좁혔습니다.
+
+### AI는 목차만, 판단은 사람이
+
+변경 블록을 기능 흐름별로 묶고 각 챕터 상단에 1\~2문장의 요약과 심볼 역할 메모만 붙이게 제한했습니다. 코드 품질을 평가하거나 수정 제안을 늘어놓지 않으므로, 요약으로 맥락만 짚고 실제 코드를 읽는 데 집중할 수 있습니다.
+
+### 원본 diff 100% 보존
+
+"혹시 빠진 변경이 있지 않을까" 하는 의심이 들면 결국 GitHub 원본 diff를 다시 열어 대조하게 됩니다. 모든 변경 블록이 기능 챕터, 테스트, 노이즈 중 정확히 한 곳에 들어가는지 서버에서 검증하고 상단에 매핑 비율을 표시해 두었으며, 필요하면 `파일별` 탭으로 전환해 원래 파일 순서대로도 바로 확인할 수 있습니다.
+
+### 파일 대신 변경 블록 단위로 분리
+
+`types.ts`, `server.ts`, `App.tsx` 같은 공용 파일에는 여러 기능이 한 파일에 섞입니다. 파일 단위로만 묶으면 문맥이 끊기기 때문에 공용 파일은 변경 블록 단위로 쪼개 각 챕터에 나눠 넣고, 테스트는 해당 챕터 하단에 접어 두며 포매팅이나 import 정리 같은 수정은 노이즈 영역으로 따로 뺐습니다.
+
+<figure class="not-prose my-8">
+  <a href="/diagrams/pr-chapter/noise-isolated.png" target="_blank" rel="noopener noreferrer" aria-label="노이즈 격리 화면 원본 열기">
+    <img class="block h-auto w-full rounded-2xl border border-[var(--color-border)]" src="/diagrams/pr-chapter/noise-isolated.png" alt="pr-chapter에서 import 정리와 단순 이름 변경 블록을 노이즈 그룹으로 자동 분리한 화면" width="1024" height="640" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">동작과 무관한 import 정리와 변수·심볼 리네이밍 변경이 별도 노이즈 영역으로 자동 분리된 화면.</figcaption>
+</figure>
+
+<figure class="not-prose my-8">
+  <a href="/diagrams/pr-chapter/collapsed-tests.png" target="_blank" rel="noopener noreferrer" aria-label="챕터 하단 테스트 접힘 화면 원본 열기">
+    <img class="block h-auto w-full rounded-2xl border border-[var(--color-border)]" src="/diagrams/pr-chapter/collapsed-tests.png" alt="챕터 하단에 관련 테스트 1개 블록이 기본 접힘 상태로 붙어 있는 화면" width="1024" height="640" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">관련 테스트는 숨기지 않고 해당 챕터 하단에 기본 접힘 상태로 붙여 두어, 필요할 때 바로 펼쳐 확인할 수 있습니다.</figcaption>
+</figure>
+
+### 외부 전송 없는 로컬 실행
+
+사내 비공개 코드를 외부 리뷰 SaaS로 보내기는 어렵습니다. `pr-chapter`는 내 컴퓨터(`127.0.0.1`)에서만 서버를 띄우고 Git, GitHub CLI(`gh`), 그리고 이미 설치된 AI CLI(`agy`, `claude`, `codex`, `gemini`)를 직접 실행해 분석합니다. AI CLI가 없거나 오프라인이라면 `--ai none` 옵션으로 규칙 기반 분류만 돌릴 수 있습니다.
+
+---
+
+## diff가 기능별 챕터로 바뀌는 과정
+
+로컬 Git diff나 GitHub PR을 불러온 뒤 브라우저에 챕터 목록이 뜨기까지, Node.js 서버는 5단계 파이프라인을 거칩니다.
+
+<figure class="not-prose my-8">
+  <a class="block dark:hidden" href="/diagrams/pr-chapter/architecture-light.png" target="_blank" rel="noopener noreferrer" aria-label="pr-chapter 아키텍처 다이어그램 원본 열기">
+    <img class="block h-auto w-full rounded-2xl" src="/diagrams/pr-chapter/architecture-light.png" alt="pr-chapter의 로컬 Node.js 서버, Git 및 gh CLI 연동, AI CLI 서브프로세스, React 웹 뷰어 구조도" width="2640" height="2020" loading="lazy" decoding="async" />
+  </a>
+  <a class="hidden dark:block" href="/diagrams/pr-chapter/architecture-dark.png" target="_blank" rel="noopener noreferrer" aria-label="pr-chapter 아키텍처 다이어그램 원본 열기">
+    <img class="block h-auto w-full rounded-2xl" src="/diagrams/pr-chapter/architecture-dark.png" alt="pr-chapter의 로컬 Node.js 서버, Git 및 gh CLI 연동, AI CLI 서브프로세스, React 웹 뷰어 구조도" width="2640" height="2020" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">pr-chapter 전체 구조도. 그림을 누르면 원본 크기로 볼 수 있습니다.</figcaption>
+</figure>
+
+아래 흐름도는 원본 diff 한 건이 5단계를 거치며 노이즈가 빠지고 기능별 챕터로 정리되는 순서입니다.
+
+<figure class="not-prose my-8">
+  <a class="block dark:hidden" href="/diagrams/pr-chapter/pipeline-light.png" target="_blank" rel="noopener noreferrer" aria-label="변경 블록 분류 파이프라인 원본 열기">
+    <img class="block h-auto w-full rounded-2xl" src="/diagrams/pr-chapter/pipeline-light.png" alt="diff 파싱, 노이즈·레이어 분류, 정적 분석, AI 그룹핑, 커버리지 검증의 5단계 파이프라인과 노이즈 그룹·규칙 기반 대체·레이어 순 정렬 갈래" width="2000" height="1000" loading="lazy" decoding="async" />
+  </a>
+  <a class="hidden dark:block" href="/diagrams/pr-chapter/pipeline-dark.png" target="_blank" rel="noopener noreferrer" aria-label="변경 블록 분류 파이프라인 원본 열기">
+    <img class="block h-auto w-full rounded-2xl" src="/diagrams/pr-chapter/pipeline-dark.png" alt="diff 파싱, 노이즈·레이어 분류, 정적 분석, AI 그룹핑, 커버리지 검증의 5단계 파이프라인과 노이즈 그룹·규칙 기반 대체·레이어 순 정렬 갈래" width="2000" height="1000" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">노이즈는 AI에 넘기기 전에 2단계에서 분리하고, 남은 블록만 정적 분석과 AI 그룹핑을 거쳐 커버리지 검증으로 마무리합니다. 그림을 누르면 원본 크기로 볼 수 있습니다.</figcaption>
+</figure>
+
+### diff 파싱과 노이즈·레이어 먼저 걸러내기
+
+먼저 로컬 워킹 트리, 브랜치 비교 범위, 또는 `gh`로 가져온 GitHub PR의 diff 문자열을 읽어 온 뒤(`gitSource.ts`), 이를 파일별 변경 블록 목록으로 파싱합니다(`diffParser.ts`).
+이 블록을 곧바로 AI에 넘기면 잠금파일이나 공백 수정 같은 의미 없는 변경까지 섞여 토큰과 시간만 쓰게 되므로, 먼저 규칙 기반 분류 함수(`classifyHunk`)로 기계적 변경과 레이어를 걸러 내게 했습니다.
+
+```ts
+// src/cli/noiseClassifier.ts
+export function classifyHunk(hunk: DiffHunk): DiffHunk {
+  const { filePath, lines } = hunk;
+
+  if (GENERATED_OR_LOCK_PATTERNS.some((re) => re.test(filePath))) {
+    return { ...hunk, layer: 'noise', isTest: false, isNoise: true, noiseReason: '잠금/자동생성 파일' };
+  }
+
+  const changedAdd = lines.filter((l) => l.type === 'add').map((l) => l.content);
+  const changedDel = lines.filter((l) => l.type === 'del').map((l) => l.content);
+  const allChanged = [...changedAdd, ...changedDel];
+
+  if (allChanged.length > 0) {
+    // 공백, 세미콜론, 쉼표를 제거했을 때 추가·삭제 내용이 같으면 포매팅 변경으로 격리합니다.
+    const normAdd = changedAdd.map(stripFormatting).filter(Boolean).join('\n');
+    const normDel = changedDel.map(stripFormatting).filter(Boolean).join('\n');
+    if (normAdd === normDel) {
+      return { ...hunk, layer: 'noise', isTest: false, isNoise: true, noiseReason: '포매팅·공백 변경' };
+    }
+
+    if (allChanged.every(isImportOnlyLine)) {
+      return { ...hunk, layer: 'noise', isTest: false, isNoise: true, noiseReason: 'import 정리' };
+    }
+
+    if (allChanged.every(isCommentOnlyLine)) {
+      return { ...hunk, layer: 'noise', isTest: false, isNoise: true, noiseReason: '주석 수정' };
+    }
+  }
+  // ... 테스트 파일(test) 및 config / types / caller / logic 레이어 판별
+}
+```
+
+여기에 코드 이동·리네이밍 감지기(`moveRenameDetector.ts`)를 한 번 더 돌려, 다른 파일로 그대로 옮긴 코드나 변수 이름만 바꾼 변경도 노이즈로 함께 분류했습니다.
+남은 변경 블록에는 파일 경로와 코드 패턴을 기준으로 `config → types → logic → caller → test → noise` 순서의 레이어를 붙여 두어, 같은 챕터 안에서도 설정과 타입을 먼저 확인한 뒤 핵심 로직과 호출부로 내려가며 읽을 수 있게 했습니다.
+
+### 정적 분석으로 뽑아 두는 영향 범위와 위험 신호
+
+AI 응답은 호출할 때마다 표현이 조금씩 달라지기 때문에, 정적 분석으로 확인할 수 있는 정보는 서버가 먼저 뽑아 붙였습니다. 변경된 함수와 타입 이름을 추출해 PR 내부 파일 간 연결 관계를 만들고(`symbolGraph.ts`), 로컬 저장소 전체를 검색해 PR 바깥에서 변경된 심볼을 참조하는 외부 호출부(**영향 범위**, blast radius)를 블록마다 연결해 두었습니다(`blastRadius.ts`).
+
+리뷰어가 놓치기 쉬운 위험 신호 역시 AI의 주관적인 평가 대신 정적 규칙(`riskSignals.ts`)으로 계산하게 했습니다.
+
+| 시그널 | 판별 기준 |
+| --- | --- |
+| 테스트 미포함 | 챕터에 로직 변경 블록이 있는데 연결된 테스트 블록이 없는 경우 |
+| 공개 시그니처 변경 | `export function`, `class`, `interface`, `type` 선언이 바뀐 경우 |
+| 에러 처리 변경 | `catch`, `throw new`, `reject`, `finally` 블록이 포함된 경우 |
+| DB·스키마 변경 | `.sql`, `.prisma`, `migration` 경로 또는 `ALTER TABLE` 등 DDL/DML 변경 |
+| 인증·서명 관련 | `auth`, `permission`, `token` 경로 또는 `jwt`, `hmac` 등 보안 식별자 변경 |
+| 외부 I/O·재시도 | `fetch`, `axios`, `redis`, `retry`, `timeout`, `queue` 호출 변경 |
+
+이렇게 코드로 기준을 잡아 두면 어떤 AI 모델을 쓰든 같은 위치에 위험 신호가 표시됩니다.
+
+<figure class="not-prose my-8">
+  <a href="/diagrams/pr-chapter/symbol-tooltip.png" target="_blank" rel="noopener noreferrer" aria-label="심볼 호버 메모 화면 원본 열기">
+    <img class="block h-auto w-full rounded-2xl border border-[var(--color-border)]" src="/diagrams/pr-chapter/symbol-tooltip.png" alt="diff 코드의 TrackAiBlocksOptions 심볼에 마우스를 올렸을 때 역할 메모 툴팁이 표시되는 화면" width="1024" height="640" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">변경된 심볼(<code>TrackAiBlocksOptions</code>)에 마우스를 올리면 해당 심볼의 역할을 한 문장으로 보여 줍니다.</figcaption>
+</figure>
+
+### 단일 파일 매핑과 공용 파일 쪼개기
+
+전처리가 끝나면 노이즈를 제외한 변경 블록 목록을 요약해 로컬 AI CLI에 넘겨 기능별 챕터로 묶도록 했습니다(`aiGrouper.ts`). 변경 줄이 40줄을 넘는 큰 블록은 앞·중간·끝 일부만 샘플링해 프롬프트 크기를 줄였고, 응답 JSON은 아래 2가지로 나눠 받도록 설계했습니다.
+
+- `fileMap`: 한 가지 기능만 담긴 파일은 파일 단위로 챕터에 배치합니다.
+- `hunkOverrides`: `types.ts`, `server.ts`, `App.tsx`처럼 여러 기능이 섞인 파일은 바뀐 블록마다 맞는 챕터를 따로 지정합니다.
+
+<figure class="not-prose my-8">
+  <a class="block dark:hidden" href="/diagrams/pr-chapter/hunk-split-light.png" target="_blank" rel="noopener noreferrer" aria-label="단일 파일 매핑과 공용 파일 쪼개기 원본 열기">
+    <img class="block h-auto w-full rounded-2xl" src="/diagrams/pr-chapter/hunk-split-light.png" alt="단일 파일 cacheStore.ts는 fileMap으로 챕터 1에 통째로 연결되고, 공용 파일 types.ts와 App.tsx는 hunkOverrides로 안의 변경 블록이 챕터 1, 2, 3에 나뉘어 연결되는 구조도" width="2000" height="1180" loading="lazy" decoding="async" />
+  </a>
+  <a class="hidden dark:block" href="/diagrams/pr-chapter/hunk-split-dark.png" target="_blank" rel="noopener noreferrer" aria-label="단일 파일 매핑과 공용 파일 쪼개기 원본 열기">
+    <img class="block h-auto w-full rounded-2xl" src="/diagrams/pr-chapter/hunk-split-dark.png" alt="단일 파일 cacheStore.ts는 fileMap으로 챕터 1에 통째로 연결되고, 공용 파일 types.ts와 App.tsx는 hunkOverrides로 안의 변경 블록이 챕터 1, 2, 3에 나뉘어 연결되는 구조도" width="2000" height="1180" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">회색 실선은 <code>fileMap</code>(단일 파일 통째로 매핑), 파란 실선은 <code>hunkOverrides</code>(공용 파일의 블록별 분리)입니다. 그림을 누르면 원본 크기로 볼 수 있습니다.</figcaption>
+</figure>
+
+큰 PR에서 모든 블록 ID를 매번 응답으로 나열하게 하면 출력이 길어지고 중간에 빠지는 블록도 늘어납니다. 대부분은 `fileMap`으로 묶고 공용 파일만 `hunkOverrides`로 쪼개면 응답 길이를 줄이면서도 변경 블록 단위 분리 정확도를 지킬 수 있었습니다. 만약 AI CLI 실행이 실패하거나 `--ai none`으로 실행한 경우에는 디렉터리와 도메인 경로를 기준으로 묶는 `groupHeuristically`로 자동 전환됩니다.
+
+### 커버리지 검증을 통한 누락 방지
+
+AI 응답이 일부 블록을 빠뜨리거나 중복 배치하는 경우를 막기 위해, 서버가 응답을 브라우저로 보내기 전에 전체 변경 블록을 다시 순회하며 중복을 걷어 내고 누락분을 복구하도록 만들었습니다(`enforceCompleteMapping`).
+
+```ts
+// src/cli/aiGrouper.ts
+for (const h of allHunks) {
+  if (h.isNoise) {
+    noiseIds.push(h.id);
+    seen.add(h.id);
+    continue;
+  }
+  if (!seen.has(h.id)) {
+    seen.add(h.id);
+    // 같은 파일의 다른 변경 블록이 가장 많이 배치된 챕터로 우선 편입합니다.
+    const counts = fileGroupCounts.get(h.filePath);
+    if (counts && counts.size > 0) {
+      let bestGroup: FeatureGroup | undefined;
+      let bestCount = -1;
+      for (const [g, count] of counts.entries()) {
+        if (count > bestCount) {
+          bestGroup = g;
+          bestCount = count;
+        }
+      }
+      if (bestGroup) {
+        if (h.isTest) bestGroup.testHunkIds.push(h.id);
+        else bestGroup.logicHunkIds.push(h.id);
+        continue;
+      }
+    }
+    if (h.isTest) missedTest.push(h.id);
+    else missedLogic.push(h.id);
+  }
+}
+```
+
+같은 파일의 다른 변경 블록이 이미 들어간 챕터가 있다면 그쪽으로 합치고, 파일 전체가 빠졌다면 `기타 변경사항` 챕터에 모아 누락을 없앴습니다. 마지막으로 각 챕터 내부를 레이어 순서(`config → types → logic → caller`)로 정렬하고 `mappedHunks / totalHunks` 수치를 함께 내려 주게 했습니다.
+
+### 증분 재분석으로 후속 커밋 빠르게 반영하기
+
+리뷰 도중 수정 커밋이 한두 개 올라올 때마다 전체 diff를 처음부터 다시 분석하면 대기 시간도 길어지고, 이미 익혀 둔 챕터 제목과 순서가 바뀌어 리뷰 흐름이 끊깁니다.
+그래서 이전 분석 캐시가 있으면 각 변경 블록의 해시값(`computeHunkFingerprint`)을 비교해 그대로인 블록은 기존 챕터에 남겨 두었습니다. 새로 추가되거나 바뀐 블록이 **25개 이하**이면서 노이즈를 제외한 전체 블록의 **35% 이하**일 때는 기존 챕터 요약과 변경된 블록만 AI CLI에 보내 배치하는 증분 재분석(`incrementalGrouper.ts`)으로 처리되게 했습니다.
+
+실제 `pr-chapter` 저장소의 PR #3(기존 42개 블록 + 신규 3개 블록, `codex` CLI 기준)에서 전체 분석과 증분 재분석을 비교해 보니 프롬프트 크기와 대기 시간이 크게 줄었습니다.
+
+| 항목 | 전체 분석 | 증분 재분석 | 변화 |
+| --- | ---: | ---: | ---: |
+| 입력 프롬프트 | 182.7 KB | 2.3 KB | -99% |
+| 출력 응답 | 5.9 KB | 0.9 KB | -84% |
+| 소요 시간 | 37.6초 | 10.4초 | 3.6배 단축 (-72%) |
+| 신규 블록 배치 정확도 | 3/3 정확 | 3/3 정확 | 동일 |
+
+---
+
+## 브라우저 안에서 끝내는 리뷰 흐름
+
+로컬 뷰어에서 코드만 읽고 코멘트나 머지를 하려고 다시 GitHub 탭을 열어야 한다면 손이 두 번 갑니다. 그래서 저장소와 PR 탐색부터 인라인 코멘트 작성, 리뷰 제출, 병합까지 뷰어 안에서 이어서 끝낼 수 있게 붙였습니다.
+
+<figure class="not-prose my-8">
+  <a href="/diagrams/pr-chapter/home-workspace.png" target="_blank" rel="noopener noreferrer" aria-label="홈 워크스페이스 화면 원본 열기">
+    <img class="block h-auto w-full rounded-2xl border border-[var(--color-border)]" src="/diagrams/pr-chapter/home-workspace.png" alt="pr-chapter 홈 화면. 저장소 목록과 열림·머지됨·닫힘 필터 아래 PR #1~#3 목록이 표시된다." width="1024" height="640" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">저장소와 PR 목록(내 리뷰 요청, 내가 올린 PR, 전체 열린 PR)을 탐색하는 홈 워크스페이스.</figcaption>
+</figure>
+
+실제 `pr-chapter` 저장소의 PR #2(34개 파일, 변경 블록 91개, `+2165 -1189`)를 열어 보면 34개 파일을 알파벳 순서대로 훑는 대신 5개의 기능 챕터로 묶여 `91/91 hunks · 매핑 100%` 상태로 정리됩니다.
+코드를 읽다가 주변 맥락이 부족하면 챕터 안에서 `핵심 로직`, `타입`, `호출부` 레이어만 골라 보거나 블록 위아래 코드를 20줄씩 펼쳐 확인할 수 있고, 직접 수정이 필요하면 VS Code로 바로 열 수 있습니다.
+후속 커밋이 올라온 뒤 다시 볼 때는 직전 확인 시점을 기준선으로 저장해 두고, 이후 새로 바뀐 블록만 골라 보는 방식으로 재리뷰합니다.
+
+리뷰를 마친 뒤에는 diff 줄을 드래그하거나 `Shift+클릭`해 여러 줄 마크다운 인라인 코멘트를 남기고, `코멘트`, `승인`, `변경 요청` 제출과 `Squash / Merge / Rebase` 병합까지 바로 처리합니다. 한 줄 보기(Unified)와 좌우 비교 보기(Split) 전환, `Cmd+K` 검색 팔레트, 5가지 테마, 한국어·영어 UI 및 분석 언어 전환도 함께 넣어 두었습니다.
+
+<figure class="not-prose my-8">
+  <a href="/diagrams/pr-chapter/inline-comment-submit.png" target="_blank" rel="noopener noreferrer" aria-label="인라인 코멘트와 리뷰 제출 화면 원본 열기">
+    <img class="block h-auto w-full rounded-2xl border border-[var(--color-border)]" src="/diagrams/pr-chapter/inline-comment-submit.png" alt="src/web/App.tsx L160에 작성한 인라인 코멘트 초안과 우측 PR #2 리뷰 제출 드로어가 함께 열린 화면" width="1024" height="640" loading="lazy" decoding="async" />
+  </a>
+  <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">diff 줄에 인라인 코멘트 초안을 남긴 뒤, 우측 리뷰 제출 드로어에서 코멘트·승인·변경 요청을 바로 선택해 제출하는 화면.</figcaption>
+</figure>
+
+Node.js 26 이상 환경이라면 아래 순서로 빌드해 리뷰할 저장소에서 바로 실행해 볼 수 있습니다.
+
+```bash
+git clone https://github.com/OseungKwon/pr-chapter.git
+cd pr-chapter
+npm ci
+npm run build
+npm link
+
+# 리뷰할 저장소에서 실행
+cd /path/to/your/repo
+pr-chapter                 # 로컬 diff 또는 홈 화면 열기
+pr-chapter --pr 42         # 특정 GitHub PR 열기
+pr-chapter --ai none       # AI CLI 없이 규칙 기반 로컬 분류만 사용
+```
+
+---
+
+## 마치며
+
+`pr-chapter`를 만들어 실제 PR 리뷰에 써 보니, AI가 리뷰어를 대신해 긴 코멘트를 쏟아낼 때보다 변경 내역을 기능별 목차로만 정리해 줄 때 코드의 핵심 흐름을 훨씬 덜 피곤하게 따라갈 수 있었습니다.
+특히 공용 파일을 변경 블록 단위로 나누고 100% 매핑 검증과 증분 재분석을 붙인 뒤로는 원본 diff를 따로 열어 누락 여부를 확인하는 수고가 크게 줄었습니다.
+앞으로는 별도 브라우저 창을 오가지 않아도 되도록 VS Code 확장 프로그램 형태로 붙여 보고, 전체적인 사용성과 기능별 매핑 정확도를 계속 다듬어 나갈 계획입니다.
+
+전체 소스 코드와 설치 안내, 데모 영상은 [pr-chapter GitHub 저장소](https://github.com/OseungKwon/pr-chapter)에서 확인할 수 있습니다.
