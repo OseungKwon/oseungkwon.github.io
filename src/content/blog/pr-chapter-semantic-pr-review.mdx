@@ -54,9 +54,10 @@ AI 코딩 도구를 쓰면서 코드를 작성하고 PR을 올리는 속도는 �
   <figcaption class="mt-3 text-sm text-[var(--color-text-secondary)]">관련 테스트는 숨기지 않고 해당 챕터 하단에 기본 접힘 상태로 붙여 두어, 필요할 때 바로 펼쳐 확인할 수 있습니다.</figcaption>
 </figure>
 
-### 외부 전송 없는 로컬 실행
+### 로컬 실행과 AI 데이터 전송 범위
 
-사내 비공개 코드를 외부 리뷰 SaaS로 보내기는 어렵습니다. `pr-chapter`는 내 컴퓨터(`127.0.0.1`)에서만 서버를 띄우고 Git, GitHub CLI(`gh`), 그리고 이미 설치된 AI CLI(`agy`, `claude`, `codex`, `gemini`)를 직접 실행해 분석합니다. AI CLI가 없거나 오프라인이라면 `--ai none` 옵션으로 규칙 기반 분류만 돌릴 수 있습니다.
+`pr-chapter`는 별도 리뷰 SaaS를 두지 않고 내 컴퓨터(`127.0.0.1`)에서만 서버를 띄워 Git과 로컬에 설치된 AI CLI(`agy`, `claude`, `codex`, `gemini`)를 직접 실행합니다.
+다만 AI 분석을 활성화하면 diff 일부와 PR 문맥이 선택한 CLI를 통해 외부 AI 서비스로 전송될 수 있고, GitHub PR 조회·리뷰 제출 시에는 `gh` CLI가 별도로 GitHub에 접속합니다. AI 전송 없이 로컬에서 규칙 기반 분류만 돌리려면 `--ai none` 옵션을 사용하면 됩니다.
 
 ---
 
