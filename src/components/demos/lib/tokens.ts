@@ -16,7 +16,7 @@
  */
 export type Placement = Record<string, string | null | undefined>;
 
-export function createTokens(stage: HTMLElement) {
+export function createTokens(stage: HTMLElement, _debug = false) {
   const tokens = new Map<string, HTMLElement>();
   stage.querySelectorAll<HTMLElement>('[data-token]').forEach((t) => tokens.set(t.dataset.token!, t));
 
