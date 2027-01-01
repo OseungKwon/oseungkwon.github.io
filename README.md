@@ -83,3 +83,4 @@ pnpm curate <URL> [--kind blog] [--title ..] [--source ..] [--summary ..] [--com
 파일만 만들고 커밋은 하지 않는다. 종류의 기본값은 아티클이고, 블로그(`--kind blog`)는 사이트 이름을 제목으로, 도메인을 출처로 쓴다.
 
 <!-- stack test base -->
+<!-- stack test child -->
