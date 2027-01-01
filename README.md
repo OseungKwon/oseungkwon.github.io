@@ -1,6 +1,6 @@
 # My Blog
 
-A modern blog built with Astro, featuring content collections and a clean design.
+A modern blog built with Astro (conflict radar test A).
 
 ## 🚀 Project Structure
 
